@@ -1,11 +1,8 @@
-import { useRef } from 'react';
-
 import { PointOfInterest } from '~/types';
 import { Text, Icon } from '~/primitives';
 import { getWaypointPoiLabel } from '~/utils/route';
 import { cn } from '~/utils';
 import { DEFAULT_FADE_IN_DURATION } from '~/constants';
-import { useFocusedElementHotkeys } from '~/hooks/useFocusedElementHotkeys';
 import { PointOfInterestIcon } from '~/components/LocationIcon';
 
 import { PointOfInterestItem } from './PointOfInterestItem';
@@ -28,14 +25,6 @@ export const PointOfInterestGroup = ({
   setActivePointOfInterest,
   toggleExpanded,
 }: PointOfInterestGroupProps) => {
-  const groupRef = useRef<HTMLDivElement>(null);
-
-  useFocusedElementHotkeys({
-    containerRef: groupRef,
-    enterEnabled: isClickable,
-    onEnter: () => toggleExpanded(pointsOfInterest[0].type),
-  });
-
   if (pointsOfInterest.length === 0) {
     return null;
   }
@@ -60,9 +49,8 @@ export const PointOfInterestGroup = ({
   return (
     <div className="relative">
       <div className="absolute top-2 bottom-3.5 left-4 z-0 w-0.5 bg-gray-300" />
-      <div
-        ref={groupRef}
-        className="relative flex cursor-pointer items-center justify-between gap-2 rounded-md px-1 py-0.5 hover:bg-gray-200"
+      <button
+        className="relative flex w-full cursor-pointer items-center justify-between gap-2 rounded-md px-1 py-0.5 hover:bg-gray-200"
         onClick={() => toggleExpanded(groupType)}
         tabIndex={tabIndex}
       >
@@ -82,7 +70,7 @@ export const PointOfInterestGroup = ({
             transitionDuration: `${DEFAULT_FADE_IN_DURATION * 1000}ms`,
           }}
         />
-      </div>
+      </button>
       {isExpanded && (
         <div className="relative mt-1 ml-3 flex flex-col gap-1">
           {pointsOfInterest.map((pointOfInterest, index) => (

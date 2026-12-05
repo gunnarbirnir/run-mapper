@@ -108,7 +108,6 @@ export const PointsOfInterestDrawer = ({
               <StatusMessage
                 status="warning"
                 className="mb-3"
-                tabIndex={TAB_INDEX}
                 hideCloseButton={true}
               >
                 <>
@@ -152,7 +151,6 @@ export const PointsOfInterestDrawer = ({
               <StatusMessage
                 status="warning"
                 className="mb-3"
-                tabIndex={TAB_INDEX}
                 hideCloseButton={true}
               >
                 <>
