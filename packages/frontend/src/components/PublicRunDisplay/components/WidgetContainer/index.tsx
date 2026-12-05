@@ -86,7 +86,7 @@ export const WidgetContainer = ({
     >
       <motion.div
         ref={containerRef}
-        tabIndex={index + 1}
+        tabIndex={isClickable ? 0 : undefined}
         animate={{
           top: isActive ? modalTop : top,
           left: isActive ? modalLeft : left,

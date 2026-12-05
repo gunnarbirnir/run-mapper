@@ -31,7 +31,7 @@ export const WidgetContent = forwardRef<HTMLDivElement, WidgetContentProps>(
       return (
         <Tooltip
           label={tooltipLabel}
-          triggerClassName={cn('w-full h-full', {
+          triggerClassName={cn('w-full h-full isolate', {
             'cursor-pointer': isClickable,
           })}
         >

@@ -82,7 +82,6 @@ export const getWaypointTooltip = (waypoint: Waypoint): Popup => {
   );
 };
 
-// Tab index of buttons comes after elevation graph
 export const getPointOfInterestTooltip = (
   pointOfInterest: PointOfInterest,
   onClose: () => void,
@@ -97,7 +96,7 @@ export const getPointOfInterestTooltip = (
       <div class="flex items-center justify-between gap-4">
         <h2 class="text-base font-medium text-gray-900">${pointOfInterest.name}</h2>
         <button class="bg-gray-200 text-gray-800 hover:bg-gray-300 size-6 rounded-full flex items-center justify-center cursor-pointer">
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="size-4" tab-index="50">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="size-4">
             <path stroke="currentColor" stroke-linecap="round" stroke-width="2.125" d="M5 19 19 5M19 19 5 5"/>
           </svg>
         </button>

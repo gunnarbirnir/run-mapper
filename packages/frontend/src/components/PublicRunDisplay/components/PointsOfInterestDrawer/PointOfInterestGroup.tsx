@@ -12,7 +12,6 @@ interface PointOfInterestGroupProps {
   pointsOfInterest: PointOfInterest[];
   isClickable: boolean;
   isExpanded: boolean;
-  tabIndex: number;
   setActivePointOfInterest: (poiId: string) => void;
   toggleExpanded: (groupId: string) => void;
 }
@@ -21,7 +20,6 @@ export const PointOfInterestGroup = ({
   pointsOfInterest,
   isClickable,
   isExpanded,
-  tabIndex,
   setActivePointOfInterest,
   toggleExpanded,
 }: PointOfInterestGroupProps) => {
@@ -37,7 +35,6 @@ export const PointOfInterestGroup = ({
         key={pointsOfInterest[0].id}
         pointOfInterest={pointsOfInterest[0]}
         isClickable={isClickable}
-        tabIndex={tabIndex}
         setActivePointOfInterest={setActivePointOfInterest}
       />
     );
@@ -52,7 +49,6 @@ export const PointOfInterestGroup = ({
       <button
         className="relative flex w-full cursor-pointer items-center justify-between gap-2 rounded-md px-1 py-0.5 hover:bg-gray-200"
         onClick={() => toggleExpanded(groupType)}
-        tabIndex={tabIndex}
       >
         <div className="flex min-w-0 items-center gap-2">
           <PointOfInterestIcon type={groupType} />
@@ -79,7 +75,6 @@ export const PointOfInterestGroup = ({
               pointOfInterest={pointOfInterest}
               isClickable={isClickable}
               index={index}
-              tabIndex={tabIndex}
               setActivePointOfInterest={setActivePointOfInterest}
             />
           ))}

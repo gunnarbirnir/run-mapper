@@ -104,9 +104,7 @@ export const ElevationGraph = ({
         duration: widgetAnimationDuration,
         ease: DEFAULT_EASING,
       }}
-      className="bg-gray-50 pt-1"
-      // Should come after powered by label
-      tabIndex={45}
+      className="isolate bg-gray-50 pt-1"
     >
       {!startExpansion && !isResizing && (
         <motion.div

@@ -8,14 +8,12 @@ import { PointOfInterestIcon } from '~/components/LocationIcon';
 interface PointOfInterestItemProps {
   pointOfInterest: PointOfInterest;
   isClickable: boolean;
-  tabIndex: number;
   setActivePointOfInterest: (poiId: string) => void;
 }
 
 export const PointOfInterestItem = ({
   pointOfInterest,
   isClickable,
-  tabIndex,
   setActivePointOfInterest,
 }: PointOfInterestItemProps) => {
   const handleClick = useCallback(() => {
@@ -31,7 +29,6 @@ export const PointOfInterestItem = ({
       })}
       onClick={handleClick}
       disabled={!isClickable}
-      tabIndex={tabIndex}
     >
       <PointOfInterestIcon type={pointOfInterest.type} />
       <Text className="truncate">{pointOfInterest.name}</Text>

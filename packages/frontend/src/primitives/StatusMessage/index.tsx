@@ -13,7 +13,6 @@ interface StatusMessageProps {
   autoClear?: boolean;
   hideCloseButton?: boolean;
   className?: string;
-  tabIndex?: number;
   clearDependencies?: unknown[];
 }
 
@@ -37,7 +36,6 @@ export const StatusMessage = ({
   autoClear = false,
   hideCloseButton = false,
   className,
-  tabIndex,
   clearDependencies = [],
 }: StatusMessageProps) => {
   const [isVisible, setIsVisible] = useState(true);
@@ -72,7 +70,6 @@ export const StatusMessage = ({
             STATUS_CLASSES[status],
             className,
           )}
-          tabIndex={tabIndex}
         >
           <div className="flex-1">{children}</div>
           {!hideCloseButton && (

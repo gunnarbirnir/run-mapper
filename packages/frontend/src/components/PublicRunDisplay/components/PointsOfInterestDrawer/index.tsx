@@ -29,8 +29,6 @@ interface PointsOfInterestDrawerProps {
   setShowWaypoints: () => void;
 }
 
-const TAB_INDEX = 25;
-
 export const PointsOfInterestDrawer = ({
   isOpen,
   width,
@@ -129,7 +127,6 @@ export const PointsOfInterestDrawer = ({
                 pointsOfInterest={poiGroup}
                 isClickable={showPointsOfInterest}
                 isExpanded={Boolean(expandedGroups[poiGroup[0].type])}
-                tabIndex={TAB_INDEX}
                 toggleExpanded={handleSetExpanded}
                 setActivePointOfInterest={handleSetActivePointOfInterest}
               />
@@ -168,7 +165,6 @@ export const PointsOfInterestDrawer = ({
           <WaypointsTimeline
             waypoints={waypoints}
             isClickable={showWaypoints}
-            tabIndex={TAB_INDEX}
             setActiveWaypoint={handleSetActiveWaypoint}
           />
         </>

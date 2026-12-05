@@ -10,7 +10,6 @@ interface PointOfInterestNestedItemProps {
   pointOfInterest: PointOfInterest;
   isClickable: boolean;
   index: number;
-  tabIndex: number;
   setActivePointOfInterest: (poiId: string) => void;
 }
 
@@ -20,7 +19,6 @@ export const PointOfInterestNestedItem = ({
   pointOfInterest,
   isClickable,
   index,
-  tabIndex,
   setActivePointOfInterest,
 }: PointOfInterestNestedItemProps) => {
   const handleClick = useCallback(() => {
@@ -33,7 +31,6 @@ export const PointOfInterestNestedItem = ({
     <div className="flex items-center gap-2">
       <div className="size-2.5 shrink-0 rounded-full bg-gray-600" />
       <motion.button
-        tabIndex={tabIndex}
         initial={{ opacity: 0, translateX: 10 }}
         animate={{ opacity: 1, translateX: 0 }}
         transition={{

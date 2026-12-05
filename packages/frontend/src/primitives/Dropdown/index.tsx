@@ -15,7 +15,6 @@ export interface DropdownProps {
   className?: string;
   popupClassName?: string;
   style?: CSSProperties;
-  tabIndex?: number;
   onChange?: (value: string | null) => void;
   onValuesChange?: (value: string[]) => void;
   onBlur?: () => void;
@@ -44,7 +43,6 @@ export const Dropdown = ({
   className,
   popupClassName,
   style,
-  tabIndex,
   onChange,
   onValuesChange,
   onBlur,
@@ -79,7 +77,6 @@ export const Dropdown = ({
           className,
         )}
         style={style}
-        tabIndex={tabIndex}
       >
         <Select.Value
           placeholder={placeholder}

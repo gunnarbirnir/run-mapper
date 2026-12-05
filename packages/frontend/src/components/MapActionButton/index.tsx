@@ -11,7 +11,6 @@ export interface MapActionButtonProps {
   disabled?: boolean;
   children: ReactNode;
   buttonClassName?: string;
-  tabIndex?: number;
   combinedButtonsCount?: number;
   onClick: () => void;
 }
@@ -22,7 +21,6 @@ export const MapActionButton = ({
   disabled = false,
   children,
   buttonClassName,
-  tabIndex,
   combinedButtonsCount = 0,
   onClick,
 }: MapActionButtonProps) => {
@@ -59,7 +57,6 @@ export const MapActionButton = ({
             buttonClassName,
           )}
           style={{ width: buttonSize, height: buttonSize }}
-          tabIndex={tabIndex}
         >
           <>{children}</>
         </RoundButton>

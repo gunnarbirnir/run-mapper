@@ -8,14 +8,12 @@ import { WaypointIcon } from '~/components/LocationIcon';
 interface WaypointItemProps {
   waypoint: Waypoint;
   isClickable: boolean;
-  tabIndex: number;
   setActiveWaypoint: (waypointId: string) => void;
 }
 
 export const WaypointItem = ({
   waypoint,
   isClickable,
-  tabIndex,
   setActiveWaypoint,
 }: WaypointItemProps) => {
   const handleClick = useCallback(() => {
@@ -28,7 +26,6 @@ export const WaypointItem = ({
     <div key={waypoint.id} className="flex items-center gap-1">
       <WaypointIcon type={waypoint.type} />
       <button
-        tabIndex={tabIndex}
         onClick={handleClick}
         disabled={!isClickable}
         className={cn('min-w-0 flex-1 rounded-md px-1 py-0.5 text-left', {
