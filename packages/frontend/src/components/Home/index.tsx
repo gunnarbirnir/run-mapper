@@ -46,9 +46,9 @@ export function Home() {
               onAnimationComplete={() => setInitialAnimationComplete(true)}
             >
               <Text variant="subtle" className="text-lg">
-                Turn your race route into a beautiful, interactive map that
-                runners can explore before race day. Embed it on your event page
-                in seconds.
+                Create a beautiful, interactive map of your run route that
+                participants can explore before race day. Embed it on your event
+                page in seconds.
               </Text>
             </motion.div>
           </div>
@@ -69,7 +69,7 @@ export function Home() {
             className="last absolute top-10 flex w-full justify-center"
           >
             <Button linkTo={user ? '/runs' : '/auth/signup'}>
-              Get started for free
+              Get started now
               <Icon name="arrow" className="size-5 rotate-90" />
             </Button>
           </motion.div>

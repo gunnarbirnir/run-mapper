@@ -5,7 +5,7 @@ import { DEFAULT_EASING } from '~/constants';
 import { type IconName } from '~/primitives';
 import { useFocusedElementHotkeys } from '~/hooks/useFocusedElementHotkeys';
 
-import { WIDGET_ANIMATION_DURATION } from '../../constants';
+import { useWidgetAnimationDuration } from '../../hooks/useWidgetAnimationDuration';
 import type { WidgetBaseProps } from '../../types';
 import { ModalContent } from './ModalContent';
 import { WidgetContent } from './WidgetContent';
@@ -41,6 +41,7 @@ export const WidgetContainer = ({
 }: WidgetContainerProps) => {
   const widgetRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const { widgetAnimationDuration } = useWidgetAnimationDuration();
   const isClickable = Boolean(children && onOpen && !isAnyOpen);
 
   useFocusedElementHotkeys({
@@ -79,7 +80,7 @@ export const WidgetContainer = ({
       transition={{
         duration:
           // Does not apply on initial render or for last item
-          index < widgetSizes.length - 1 ? WIDGET_ANIMATION_DURATION : 0,
+          index < widgetSizes.length - 1 ? widgetAnimationDuration : 0,
         ease: DEFAULT_EASING,
       }}
     >
@@ -93,7 +94,7 @@ export const WidgetContainer = ({
           height: isActive ? modalHeight : widgetHeight,
         }}
         transition={{
-          duration: isInitialized ? WIDGET_ANIMATION_DURATION : 0,
+          duration: isInitialized ? widgetAnimationDuration : 0,
           ease: DEFAULT_EASING,
         }}
         className="pointer-events-auto absolute overflow-hidden rounded-xl bg-white shadow-md"

@@ -14,7 +14,7 @@ import { formatNumber, getCssVariableValue, spacingPx } from '~/utils';
 import type { PublicRoute } from '~/types';
 import { useId } from '~/hooks/useId';
 
-import { WIDGET_ANIMATION_DURATION } from '../../constants';
+import { useWidgetAnimationDuration } from '../../hooks/useWidgetAnimationDuration';
 import { useElevationGraphHeight } from '../../hooks/useElevationGraphHeight';
 import { getActiveIndexValue, getElevationGraphData } from './utils';
 import { GraphTooltip } from './GraphTooltip';
@@ -41,6 +41,8 @@ export const ElevationGraph = ({
   const [startExpansion, setStartExpansion] = useState(false);
   const [isResizing, setIsResizing] = useState(false);
   const elevationGraphId = useId('elevation-graph');
+  const { widgetAnimationDuration, widgetAnimationDurationMs } =
+    useWidgetAnimationDuration();
 
   const lineColor = getCssVariableValue('--color-secondary-500');
   const gridColor = getCssVariableValue('--color-gray-300');
@@ -64,9 +66,9 @@ export const ElevationGraph = ({
     setStartExpansion(true);
     const expandTimeout = setTimeout(() => {
       setStartExpansion(false);
-    }, WIDGET_ANIMATION_DURATION * 1000);
+    }, widgetAnimationDurationMs);
     return () => clearTimeout(expandTimeout);
-  }, [isExpanded]);
+  }, [isExpanded, widgetAnimationDurationMs]);
 
   useEffect(() => {
     let resizeTimeout: ReturnType<typeof setTimeout>;
@@ -99,7 +101,7 @@ export const ElevationGraph = ({
         height: isExpanded ? expandedHeight : compactHeight,
       }}
       transition={{
-        duration: WIDGET_ANIMATION_DURATION,
+        duration: widgetAnimationDuration,
         ease: DEFAULT_EASING,
       }}
       className="bg-gray-50 pt-1"
@@ -165,16 +167,6 @@ export const ElevationGraph = ({
               isAnimationActive={false}
               position={{ y: spacingPx(3) }}
             />
-            <Line
-              dataKey="value"
-              stroke={lineColor}
-              strokeWidth={STROKE_WIDTH}
-              strokeLinecap="butt"
-              strokeLinejoin="round"
-              dot={false}
-              activeDot={false}
-              isAnimationActive={false}
-            />
             <XAxis
               type="number"
               dataKey="distance"
@@ -197,6 +189,18 @@ export const ElevationGraph = ({
               tickFormatter={(value) => `${formatNumber(value, 0)} m`}
               tickLine={false}
               tickMargin={spacingPx(1)}
+            />
+            <Line
+              dataKey="value"
+              stroke={lineColor}
+              strokeWidth={STROKE_WIDTH}
+              strokeLinecap="butt"
+              strokeLinejoin="round"
+              dot={false}
+              activeDot={false}
+              isAnimationActive={false}
+              // To be above grid lines
+              zIndex={1000}
             />
           </LineChart>
         </motion.div>
