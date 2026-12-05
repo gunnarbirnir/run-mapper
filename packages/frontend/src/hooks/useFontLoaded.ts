@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 
-const FONT_FAMILY = 'Inter';
-
-export const useFontLoaded = () => {
+export const useFontLoaded = (
+  fontFamily: 'Inter' | 'Ubuntu Sans' = 'Inter',
+) => {
   const [isFontLoaded, setIsFontLoaded] = useState(() =>
-    document.fonts.check(`16px "${FONT_FAMILY}"`),
+    document.fonts.check(`16px "${fontFamily}"`),
   );
 
   useEffect(() => {
@@ -16,14 +16,14 @@ export const useFontLoaded = () => {
 
     document.fonts.ready.then(() => {
       if (!cancelled) {
-        setIsFontLoaded(document.fonts.check(`16px "${FONT_FAMILY}"`));
+        setIsFontLoaded(document.fonts.check(`16px "${fontFamily}"`));
       }
     });
 
     return () => {
       cancelled = true;
     };
-  }, [isFontLoaded]);
+  }, [isFontLoaded, fontFamily]);
 
   return isFontLoaded;
 };

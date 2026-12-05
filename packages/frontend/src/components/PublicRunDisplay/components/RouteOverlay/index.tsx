@@ -178,7 +178,7 @@ export const RouteOverlay = ({
         initial={{ opacity: 0, bottom: 0 }}
         animate={{
           opacity: activeWidget ? 1 : 0,
-          bottom: openWidget === 'elevation' ? graphHeight : 0,
+          bottom: graphHeight,
         }}
         transition={{
           duration: widgetAnimationDuration,
