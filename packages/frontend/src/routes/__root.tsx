@@ -37,6 +37,10 @@ export const Route = createRootRouteWithContext<RootContext>()({
         content:
           'Turn your race route into a beautiful, interactive map that runners can explore before race day. Embed it on your event page in seconds.',
       },
+      {
+        name: 'theme-color',
+        content: '#ffffff',
+      },
     ],
     links: [
       { rel: 'stylesheet', href: appCss },
