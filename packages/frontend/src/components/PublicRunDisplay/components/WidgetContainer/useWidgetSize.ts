@@ -42,7 +42,7 @@ export const useWidgetSize = ({
   const { expandedHeight: graphHeight } = useElevationGraphHeight();
   const isFontLoaded = useFontLoaded('Ubuntu Sans');
   const [isInitialized, setIsInitialized] = useState(false);
-  const { width: measuredWidth } = useMeasureElement(widgetRef);
+  const { width: measuredWidth } = useMeasureElement(widgetRef, [isOpen]);
 
   const widgetWidth = widgetSizes[index];
   const widgetHeight = spacingPx(10);

@@ -3,6 +3,7 @@ import { RefObject, useEffect, useMemo } from 'react';
 
 import { DEFAULT_EASING } from '~/constants';
 import { useId } from '~/hooks/useId';
+import { useMediaQuery } from '~/hooks/useMediaQuery';
 import { Icon, Tooltip } from '~/primitives';
 import type { PointOfInterest, PublicRoute } from '~/types';
 import { convertRemToPixels, spacingPx } from '~/utils';
@@ -54,11 +55,14 @@ export const RouteOverlay = ({
   const closeButtonId = useId('close-option-button');
   const overlayBackgroundId = useId('overlay-background');
   const { widgetAnimationDuration } = useWidgetAnimationDuration();
+  const { isMediumScreen } = useMediaQuery();
 
   const drawerIsOpen = activeDrawer !== null;
   const optionItemSize = spacingPx(10);
   const settingsDrawerWidth = convertRemToPixels('14rem');
-  const pointsOfInterestDrawerWidth = convertRemToPixels('16rem');
+  const pointsOfInterestDrawerWidth = isMediumScreen
+    ? convertRemToPixels('14rem')
+    : convertRemToPixels('16rem');
   const openDrawerSize =
     activeDrawer === 'settings'
       ? settingsDrawerWidth

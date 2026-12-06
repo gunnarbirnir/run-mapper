@@ -29,7 +29,7 @@ export const WidgetContent = forwardRef<HTMLButtonElement, WidgetContentProps>(
           onClick={onClick}
           disabled={!isClickable}
         >
-          <div className="flex items-center gap-2 px-3">
+          <div className="flex items-center gap-1 px-2.5">
             <div className="flex size-7 shrink-0 items-center justify-center rounded-full">
               <Icon
                 name={icon}
@@ -37,9 +37,12 @@ export const WidgetContent = forwardRef<HTMLButtonElement, WidgetContentProps>(
               />
             </div>
             <Text
-              className={cn('ubuntu-font text-sm font-bold whitespace-nowrap', {
-                'select-none': isClickable,
-              })}
+              className={cn(
+                'ubuntu-font text-[0.9375rem] font-bold whitespace-nowrap',
+                {
+                  'select-none': isClickable,
+                },
+              )}
             >
               {text}
             </Text>

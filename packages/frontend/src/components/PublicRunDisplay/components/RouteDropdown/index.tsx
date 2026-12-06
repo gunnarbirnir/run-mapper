@@ -52,7 +52,7 @@ export const RouteDropdown = ({
             label: route.name,
             value: route.id,
           }))}
-          className={cn('w-40 rounded-xl shadow-md', {
+          className={cn('w-40 rounded-xl text-gray-600 shadow-md', {
             'w-32 min-w-32': isMediumScreen,
           })}
           popupClassName="shadow-md"

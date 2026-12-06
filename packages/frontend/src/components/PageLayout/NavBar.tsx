@@ -38,7 +38,7 @@ export const NavBar = ({ isFullWidth }: NavBarProps) => {
                   'font-bold': pathname === '/' || pathname === '/home',
                 })}
               >
-                <Text className="ubuntu-font text-md">Home</Text>
+                <Text className="ubuntu-font text-[1.0625rem]">Home</Text>
               </Link>
               <Link
                 to="/runs"
@@ -47,7 +47,7 @@ export const NavBar = ({ isFullWidth }: NavBarProps) => {
                 }}
                 activeOptions={{ exact: true }}
               >
-                <Text className="ubuntu-font text-md">Runs</Text>
+                <Text className="ubuntu-font text-[1.0625rem]">Runs</Text>
               </Link>
             </>
           )}
