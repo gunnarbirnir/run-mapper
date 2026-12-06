@@ -1,7 +1,10 @@
 import { useEffect, useState, type RefObject } from 'react';
 
 // Responds to the content changes, not just the viewport
-export const useMeasureElement = (element: RefObject<HTMLElement>) => {
+export const useMeasureElement = (
+  element: RefObject<HTMLElement>,
+  dependencies: unknown[] = [],
+) => {
   const [bounds, setBounds] = useState({ width: 0, height: 0 });
 
   useEffect(() => {
@@ -16,7 +19,8 @@ export const useMeasureElement = (element: RefObject<HTMLElement>) => {
 
     observer.observe(element.current);
     return () => observer.disconnect();
-  }, [element]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [element, ...dependencies]);
 
   return bounds;
 };

@@ -26,21 +26,21 @@ export const RouteStats = ({ distance, elevationGain }: RouteStatsProps) => {
         delay: SLIDE_IN_DURATION,
         ease: DEFAULT_EASING,
       }}
-      className="absolute top-3 left-3 z-10 flex items-center gap-3 rounded-xl bg-white px-3 py-1.5 shadow-md"
+      className="absolute top-3 left-3 z-10 flex items-center gap-2.5 rounded-xl bg-white px-2.5 py-1.5 shadow-md"
     >
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1.5">
         <Icon name="ruler" className="text-primary-500 size-6.5" />
-        <Text className="ubuntu-font text-sm font-bold whitespace-nowrap">
+        <Text className="ubuntu-font text-[0.9375rem] font-bold whitespace-nowrap">
           {formattedDistance}
         </Text>
       </div>
       <div className="h-6 w-px bg-gray-300" />
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1">
         <Icon
           name="mountain"
           className="text-primary-500 size-7 -translate-y-1"
         />
-        <Text className="ubuntu-font text-sm font-bold whitespace-nowrap">
+        <Text className="ubuntu-font text-[0.9375rem] font-bold whitespace-nowrap">
           {formattedElevation}
         </Text>
       </div>

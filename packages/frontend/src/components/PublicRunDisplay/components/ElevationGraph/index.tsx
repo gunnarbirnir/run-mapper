@@ -137,6 +137,17 @@ export const ElevationGraph = ({
                 onActiveIndexChange(getActiveIndexValue(event.activeIndex));
               }
             }}
+            onTouchStart={(event) => {
+              onActiveIndexChange(getActiveIndexValue(event.activeIndex));
+            }}
+            onTouchEnd={() => {
+              onActiveIndexChange(null);
+            }}
+            onTouchMove={(event) => {
+              if (event.activeIndex) {
+                onActiveIndexChange(getActiveIndexValue(event.activeIndex));
+              }
+            }}
           >
             {[...xTicks, lastDistance].map((tick) => (
               <ReferenceLine
