@@ -5,21 +5,16 @@ import { cn, spacingPx } from '~/utils';
 
 import type { MapActionButtonProps } from './index';
 
-type ActionButtonProps = Omit<
-  MapActionButtonProps,
-  'index' | 'children' | 'tabIndex'
->;
+type ActionButtonProps = Omit<MapActionButtonProps, 'index' | 'children'>;
 
 interface PlusMinusButtonProps {
   index: number;
-  tabIndex?: number;
   plus: ActionButtonProps;
   minus: ActionButtonProps;
 }
 
 export const PlusMinusButton = ({
   index,
-  tabIndex,
   plus,
   minus,
 }: PlusMinusButtonProps) => {
@@ -53,7 +48,6 @@ export const PlusMinusButton = ({
             plus.buttonClassName,
           )}
           style={{ width: buttonSize, height: buttonSize }}
-          tabIndex={tabIndex}
         >
           <Icon name="plus" className="size-4.5" />
         </RoundButton>
@@ -68,7 +62,6 @@ export const PlusMinusButton = ({
             minus.buttonClassName,
           )}
           style={{ width: buttonSize, height: buttonSize }}
-          tabIndex={tabIndex}
         >
           <Icon name="minus" className="size-4.5" />
         </RoundButton>

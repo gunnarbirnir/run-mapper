@@ -94,8 +94,7 @@ export const OptionButton = ({
             buttonClassName,
           )}
           style={{ width: buttonSize, height: buttonSize }}
-          // Should come after route dropdown
-          tabIndex={isInBackground ? -1 : 20 - index}
+          tabIndex={isInBackground ? -1 : undefined}
         >
           <>{children}</>
         </RoundButton>

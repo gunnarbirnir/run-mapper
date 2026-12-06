@@ -62,12 +62,9 @@ export const RunCard = ({
           { 'shadow-md/20': infoIsHovered },
         )}
       >
-        <ShaderBackground
-          seed={imageSeed}
-          speed={0}
-          lineWidth={1}
-          className="aspect-2/1 rounded-t-xl bg-gray-100"
-        />
+        <div className="aspect-2/1 rounded-t-xl bg-gray-100">
+          <ShaderBackground seed={imageSeed} speed={0} lineWidth={1} />
+        </div>
         <div className="absolute top-4 left-4">
           <div
             className={cn('rounded-full bg-gray-600 px-2 py-0.5', {

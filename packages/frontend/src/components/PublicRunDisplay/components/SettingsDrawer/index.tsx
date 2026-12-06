@@ -20,8 +20,6 @@ interface SettingsDrawerProps {
   onClose: () => void;
 }
 
-const TAB_INDEX = 25;
-
 export const SettingsDrawer = ({
   settings: {
     visibleWidgets,
@@ -57,14 +55,12 @@ export const SettingsDrawer = ({
       <VisibleToggle
         isVisible={visibleWidgets.distance}
         onToggle={() => toggleVisibleWidget('distance')}
-        tabIndex={TAB_INDEX}
       >
         Distance
       </VisibleToggle>
       <VisibleToggle
         isVisible={visibleWidgets.elevation}
         onToggle={() => toggleVisibleWidget('elevation')}
-        tabIndex={TAB_INDEX}
       >
         Elevation
       </VisibleToggle>
@@ -75,7 +71,6 @@ export const SettingsDrawer = ({
             <VisibleToggle
               isVisible={showPointsOfInterest}
               onToggle={toggleShowPointsOfInterest}
-              tabIndex={TAB_INDEX}
             >
               Points of interest
             </VisibleToggle>
@@ -84,7 +79,6 @@ export const SettingsDrawer = ({
             <VisibleToggle
               isVisible={showWaypoints}
               onToggle={toggleShowWaypoints}
-              tabIndex={TAB_INDEX}
             >
               Waypoints
             </VisibleToggle>
@@ -96,12 +90,8 @@ export const SettingsDrawer = ({
         value={mapStyle}
         onChange={(styleValue) => setMapStyle(styleValue as MapStyle)}
       >
-        <SettingsRadio value="standard" tabIndex={TAB_INDEX}>
-          Standard
-        </SettingsRadio>
-        <SettingsRadio value="satellite" tabIndex={TAB_INDEX}>
-          Satellite
-        </SettingsRadio>
+        <SettingsRadio value="standard">Standard</SettingsRadio>
+        <SettingsRadio value="satellite">Satellite</SettingsRadio>
       </Radio.Group>
     </Drawer>
   );

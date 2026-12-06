@@ -1,7 +1,14 @@
-import { useCallback, useEffect, useState, type SetStateAction } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useState,
+  type RefObject,
+  type SetStateAction,
+} from 'react';
 
 import { useFontLoaded } from '~/hooks/useFontLoaded';
 import { useMediaQuery } from '~/hooks/useMediaQuery';
+import { useMeasureElement } from '~/hooks/useMeasureElement';
 import { spacingPx } from '~/utils';
 
 import { useElevationGraphHeight } from '../../hooks/useElevationGraphHeight';
@@ -11,7 +18,6 @@ const MODAL_MAX_WIDTH = 600;
 
 interface UseWidgetSizeProps {
   index: number;
-  text?: string;
   isOpen: boolean;
   showGraphWhileActive: boolean;
   widgetSizes: number[];
@@ -19,13 +25,12 @@ interface UseWidgetSizeProps {
     width: number;
     height: number;
   };
-  widgetRef: React.RefObject<HTMLDivElement>;
+  widgetRef: RefObject<HTMLButtonElement>;
   setWidgetSizes: (sizes: SetStateAction<number[]>) => void;
 }
 
 export const useWidgetSize = ({
   index,
-  text,
   isOpen,
   showGraphWhileActive,
   widgetSizes,
@@ -35,12 +40,12 @@ export const useWidgetSize = ({
 }: UseWidgetSizeProps) => {
   const { isSmallScreen } = useMediaQuery();
   const { expandedHeight: graphHeight } = useElevationGraphHeight();
-  const isFontLoaded = useFontLoaded();
+  const isFontLoaded = useFontLoaded('Ubuntu Sans');
   const [isInitialized, setIsInitialized] = useState(false);
+  const { width: measuredWidth } = useMeasureElement(widgetRef);
 
   const widgetWidth = widgetSizes[index];
   const widgetHeight = spacingPx(10);
-  const activeSpacing = isSmallScreen ? spacingPx(4) : spacingPx(8);
   const baseSpacing = spacingPx(3);
   const top = isSmallScreen
     ? baseSpacing +
@@ -57,6 +62,7 @@ export const useWidgetSize = ({
 
   const mapHeight =
     publicRunDisplaySize.height - (showGraphWhileActive ? graphHeight : 0);
+  const activeSpacing = isSmallScreen ? spacingPx(4) : spacingPx(8);
   const modalTargetHeight = mapHeight - activeSpacing * 2;
   const modalTargetWidth = publicRunDisplaySize.width - activeSpacing * 2;
   const modalTop =
@@ -81,27 +87,11 @@ export const useWidgetSize = ({
     [index, setWidgetSizes],
   );
 
-  // Reset size when component is hidden
   useEffect(() => {
-    return () => {
-      updateWidgetSize(0);
-    };
-  }, [updateWidgetSize]);
-
-  // Reset state when content changes
-  useEffect(() => {
-    updateWidgetSize(0);
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setIsInitialized(false);
-  }, [updateWidgetSize, setIsInitialized, text]);
-
-  // Calculate widget size when not expanded
-  useEffect(() => {
-    if (!isOpen && !isInitialized && isFontLoaded) {
-      const newSize = widgetRef.current ? widgetRef.current.offsetWidth : 0;
-      updateWidgetSize(newSize);
+    if (!isOpen && isFontLoaded && measuredWidth > 0) {
+      updateWidgetSize(measuredWidth);
     }
-  }, [widgetRef, isOpen, isInitialized, updateWidgetSize, isFontLoaded]);
+  }, [measuredWidth, isOpen, isFontLoaded, updateWidgetSize]);
 
   // Initialize widget when size is known
   useEffect(() => {

@@ -8,7 +8,7 @@ import type { PointOfInterest, PublicRoute } from '~/types';
 import { convertRemToPixels, spacingPx } from '~/utils';
 import { isInnerWaypoint } from '~/utils/route';
 
-import { WIDGET_ANIMATION_DURATION } from '../../constants';
+import { useWidgetAnimationDuration } from '../../hooks/useWidgetAnimationDuration';
 import { useElevationGraphHeight } from '../../hooks/useElevationGraphHeight';
 import type { RunDisplayReducerState } from '../../hooks/useRunDisplayState';
 import type { RunDisplaySettings } from '../../hooks/useSettings';
@@ -53,6 +53,7 @@ export const RouteOverlay = ({
   );
   const closeButtonId = useId('close-option-button');
   const overlayBackgroundId = useId('overlay-background');
+  const { widgetAnimationDuration } = useWidgetAnimationDuration();
 
   const drawerIsOpen = activeDrawer !== null;
   const optionItemSize = spacingPx(10);
@@ -177,10 +178,10 @@ export const RouteOverlay = ({
         initial={{ opacity: 0, bottom: 0 }}
         animate={{
           opacity: activeWidget ? 1 : 0,
-          bottom: openWidget === 'elevation' ? graphHeight : 0,
+          bottom: graphHeight,
         }}
         transition={{
-          duration: WIDGET_ANIMATION_DURATION,
+          duration: widgetAnimationDuration,
           ease: DEFAULT_EASING,
         }}
         className="absolute top-0 right-0 left-0 z-100 bg-black/50"

@@ -3,9 +3,8 @@ import { useRef, type ReactNode } from 'react';
 
 import { DEFAULT_EASING } from '~/constants';
 import { type IconName } from '~/primitives';
-import { useFocusedElementHotkeys } from '~/hooks/useFocusedElementHotkeys';
 
-import { WIDGET_ANIMATION_DURATION } from '../../constants';
+import { useWidgetAnimationDuration } from '../../hooks/useWidgetAnimationDuration';
 import type { WidgetBaseProps } from '../../types';
 import { ModalContent } from './ModalContent';
 import { WidgetContent } from './WidgetContent';
@@ -14,10 +13,9 @@ import { useWidgetSize } from './useWidgetSize';
 interface WidgetContainerProps extends WidgetBaseProps {
   children?: ReactNode;
   title: string;
-  text?: string;
-  icon?: IconName;
+  text: string;
+  icon: IconName;
   iconClassName?: string;
-  customContent?: ReactNode;
 }
 
 export const WidgetContainer = ({
@@ -27,7 +25,6 @@ export const WidgetContainer = ({
   icon,
   widgetSizes,
   iconClassName,
-  customContent,
   index,
   showGraphWhileActive = false,
   isActive = false,
@@ -39,17 +36,10 @@ export const WidgetContainer = ({
   onClose,
   setWidgetSizes,
 }: WidgetContainerProps) => {
-  const widgetRef = useRef<HTMLDivElement>(null);
+  const widgetRef = useRef<HTMLButtonElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const { widgetAnimationDuration } = useWidgetAnimationDuration();
   const isClickable = Boolean(children && onOpen && !isAnyOpen);
-
-  useFocusedElementHotkeys({
-    containerRef,
-    enterEnabled: !isOpen && isClickable,
-    forceEscapeEnabled: isOpen,
-    onEnter: onOpen,
-    onEscape: onClose,
-  });
 
   const {
     top,
@@ -63,7 +53,6 @@ export const WidgetContainer = ({
     isInitialized,
   } = useWidgetSize({
     index,
-    text,
     isOpen,
     showGraphWhileActive,
     widgetSizes,
@@ -79,13 +68,12 @@ export const WidgetContainer = ({
       transition={{
         duration:
           // Does not apply on initial render or for last item
-          index < widgetSizes.length - 1 ? WIDGET_ANIMATION_DURATION : 0,
+          index < widgetSizes.length - 1 ? widgetAnimationDuration : 0,
         ease: DEFAULT_EASING,
       }}
     >
       <motion.div
         ref={containerRef}
-        tabIndex={index + 1}
         animate={{
           top: isActive ? modalTop : top,
           left: isActive ? modalLeft : left,
@@ -93,16 +81,14 @@ export const WidgetContainer = ({
           height: isActive ? modalHeight : widgetHeight,
         }}
         transition={{
-          duration: isInitialized ? WIDGET_ANIMATION_DURATION : 0,
+          duration: isInitialized ? widgetAnimationDuration : 0,
           ease: DEFAULT_EASING,
         }}
-        className="pointer-events-auto absolute overflow-hidden rounded-xl bg-white shadow-md"
+        className="pointer-events-auto absolute isolate overflow-hidden rounded-xl bg-white shadow-md"
         style={{
           // 1000 to be above overlay, which is 100
           zIndex: isOpen ? 1000 : index,
-          cursor: isClickable ? 'pointer' : undefined,
         }}
-        onClick={isClickable ? onOpen : undefined}
       >
         {!isOpen && (
           <WidgetContent
@@ -110,11 +96,10 @@ export const WidgetContainer = ({
             text={text}
             tooltipLabel={title}
             height={widgetHeight}
-            width={widgetWidth}
             isClickable={isClickable}
-            customContent={customContent}
             icon={icon}
             iconClassName={iconClassName}
+            onClick={onOpen}
           />
         )}
         {isExpanded && (

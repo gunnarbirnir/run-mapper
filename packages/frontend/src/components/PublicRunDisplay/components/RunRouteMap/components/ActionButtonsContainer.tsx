@@ -15,9 +15,6 @@ interface ActionButtonsContainerProps {
   mapRef: RefObject<Map>;
 }
 
-// Should come after drawers
-const BASE_TAB_INDEX = 30;
-
 export const ActionButtonsContainer = ({
   isMapLoaded,
   isAtInitialBounds,
@@ -39,7 +36,6 @@ export const ActionButtonsContainer = ({
         index={mapActionButtonIndex++}
         tooltipLabel="Reset"
         disabled={isAtInitialBounds}
-        tabIndex={BASE_TAB_INDEX + mapActionButtonIndex}
         onClick={resetRoute}
       >
         <Icon name="reset" className="size-4.5" />
@@ -47,7 +43,6 @@ export const ActionButtonsContainer = ({
       {!isSmallScreen && (
         <PlusMinusButton
           index={mapActionButtonIndex++}
-          tabIndex={BASE_TAB_INDEX + mapActionButtonIndex}
           plus={{
             tooltipLabel: 'Zoom in',
             onClick: zoomIn,
@@ -64,7 +59,6 @@ export const ActionButtonsContainer = ({
         <MapActionButton
           index={mapActionButtonIndex++}
           tooltipLabel="Fullscreen"
-          tabIndex={BASE_TAB_INDEX + mapActionButtonIndex}
           combinedButtonsCount={isSmallScreen ? 0 : 1}
           onClick={openFullscreen}
         >

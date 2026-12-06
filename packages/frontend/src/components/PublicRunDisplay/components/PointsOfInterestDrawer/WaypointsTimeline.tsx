@@ -5,14 +5,12 @@ import { WaypointItem } from './WaypointItem';
 interface WaypointsTimelineProps {
   waypoints: Waypoint[];
   isClickable: boolean;
-  tabIndex: number;
   setActiveWaypoint: (waypointId: string) => void;
 }
 
 export const WaypointsTimeline = ({
   waypoints,
   isClickable,
-  tabIndex,
   setActiveWaypoint,
 }: WaypointsTimelineProps) => {
   return (
@@ -24,7 +22,6 @@ export const WaypointsTimeline = ({
             key={waypoint.id}
             waypoint={waypoint}
             isClickable={isClickable}
-            tabIndex={tabIndex}
             setActiveWaypoint={setActiveWaypoint}
           />
         ))}

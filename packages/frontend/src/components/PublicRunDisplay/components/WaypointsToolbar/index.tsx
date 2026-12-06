@@ -16,8 +16,6 @@ interface WaypointsToolbarProps {
 }
 
 const FADE_IN_DISTANCE = 20;
-// Between map action buttons and powered by label
-const TAB_INDEX = 35;
 
 export const WaypointsToolbar = ({
   waypoints,
@@ -76,26 +74,14 @@ export const WaypointsToolbar = ({
       style={{ bottom: graphHeight + spacingPx(13) }}
     >
       <div className="flex items-center gap-2">
-        <RoundButton
-          disabled={previousDisabled}
-          onClick={goToPreviousWaypoint}
-          tabIndex={TAB_INDEX}
-        >
+        <RoundButton disabled={previousDisabled} onClick={goToPreviousWaypoint}>
           <Icon name="arrow" className="size-5 rotate-270" />
         </RoundButton>
-        <RoundButton
-          disabled={nextDisabled}
-          onClick={goToNextWaypoint}
-          tabIndex={TAB_INDEX}
-        >
+        <RoundButton disabled={nextDisabled} onClick={goToNextWaypoint}>
           <Icon name="arrow" className="size-5 rotate-90" />
         </RoundButton>
       </div>
-      <RoundButton
-        color="gray"
-        onClick={closeWaypointsButtons}
-        tabIndex={TAB_INDEX}
-      >
+      <RoundButton color="gray" onClick={closeWaypointsButtons}>
         <Icon name="close" className="size-5.5" />
       </RoundButton>
     </motion.div>
