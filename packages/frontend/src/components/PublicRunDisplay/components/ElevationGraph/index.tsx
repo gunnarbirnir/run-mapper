@@ -30,6 +30,7 @@ interface ElevationGraphProps {
 const STROKE_WIDTH = 3;
 const AXIS_LINE_WIDTH = 1;
 const ACTIVE_LINE_WIDTH = 2;
+const Y_AXIS_BASE_WIDTH = 10;
 
 export const ElevationGraph = ({
   route,
@@ -52,14 +53,15 @@ export const ElevationGraph = ({
 
   const { maxElevation = 0, minElevation = 0 } = route?.elevationStats ?? {};
   const coordinates = route?.coordinates ?? [];
-  const yAxisWidth = spacingPx(Math.floor(maxElevation).toString().length * 5);
-  const { xTicks, xRefLines, yTicks, yRefLines, yDomain, dashedZeroLine } =
-    useGraphTicks({
-      isExpanded,
-      coordinates,
-      maxElevation,
-      minElevation,
-    });
+  const { xTicks, xRefLines, yTicks, yRefLines, yDomain } = useGraphTicks({
+    isExpanded,
+    coordinates,
+    maxElevation,
+    minElevation,
+  });
+  const yAxisWidth = spacingPx(
+    Y_AXIS_BASE_WIDTH + Math.floor(yTicks[yTicks.length - 1]).toString().length,
+  );
   const elevationGraphData = getElevationGraphData(coordinates);
 
   useEffect(() => {
@@ -166,14 +168,6 @@ export const ElevationGraph = ({
                 zIndex={0}
               />
             ))}
-            {dashedZeroLine && (
-              <ReferenceLine
-                y={0}
-                stroke={gridColor}
-                strokeDasharray="5 5"
-                zIndex={0}
-              />
-            )}
             <Tooltip
               active={isTooltipActive === false ? false : undefined}
               cursor={{
