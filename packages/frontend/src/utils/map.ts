@@ -79,9 +79,9 @@ export const getMarkerElement = ({
 }): HTMLElement => {
   const marker = document.createElement('div');
   marker.className = cn(
-    'w-6 h-6 rounded-full border-4 border-white shadow-md/30',
+    'w-5 h-5 rounded-full border-3 border-gray-100 shadow-md/30',
     {
-      'cursor-pointer': onClick,
+      'cursor-pointer w-6 h-6 border-4 border-white': onClick,
       'cursor-crosshair': isEditingInMap,
       'outline outline-2': isFocused,
     },
