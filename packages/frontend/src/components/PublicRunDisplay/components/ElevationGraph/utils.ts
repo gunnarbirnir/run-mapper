@@ -13,10 +13,12 @@ export const getElevationGraphData = (
   let closestDiff = Infinity;
 
   // Round to whole number so x-axis labels look better
-  const updateClosestDistance = (updatedKm: number = 0) => {
+  const updateClosestDistance = (updatedKm?: number) => {
     elevationData[closestIndex].distance = currentKm;
-    currentKm = updatedKm;
-    closestDiff = Infinity;
+    if (updatedKm) {
+      currentKm = updatedKm;
+      closestDiff = Infinity;
+    }
   };
 
   coordinates.forEach((coord, index) => {
@@ -34,6 +36,10 @@ export const getElevationGraphData = (
 
     elevationData.push({ value: coord.elevation ?? 0, distance });
   });
+
+  if (currentKm < elevationData[elevationData.length - 1].distance) {
+    updateClosestDistance();
+  }
 
   return elevationData;
 };

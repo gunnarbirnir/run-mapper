@@ -15,7 +15,7 @@ interface SettingsDrawerProps {
   settings: RunDisplaySettings;
   isOpen: boolean;
   width: number;
-  hasInnerWaypoints: boolean;
+  hasWaypoints: boolean;
   hasPointsOfInterest: boolean;
   onClose: () => void;
 }
@@ -33,7 +33,7 @@ export const SettingsDrawer = ({
   },
   isOpen,
   width,
-  hasInnerWaypoints,
+  hasWaypoints,
   hasPointsOfInterest,
   onClose,
 }: SettingsDrawerProps) => {
@@ -64,7 +64,7 @@ export const SettingsDrawer = ({
       >
         Elevation
       </VisibleToggle>
-      {(hasPointsOfInterest || hasInnerWaypoints) && (
+      {(hasPointsOfInterest || hasWaypoints) && (
         <>
           <SectionLabel>Map</SectionLabel>
           {hasPointsOfInterest && (
@@ -75,7 +75,7 @@ export const SettingsDrawer = ({
               Points of interest
             </VisibleToggle>
           )}
-          {hasInnerWaypoints && (
+          {hasWaypoints && (
             <VisibleToggle
               isVisible={showWaypoints}
               onToggle={toggleShowWaypoints}

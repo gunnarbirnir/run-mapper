@@ -53,12 +53,13 @@ export const ElevationGraph = ({
   const { maxElevation = 0, minElevation = 0 } = route?.elevationStats ?? {};
   const coordinates = route?.coordinates ?? [];
   const yAxisWidth = spacingPx(Math.floor(maxElevation).toString().length * 5);
-  const { xTicks, lastDistance, yTicks } = useGraphTicks({
-    isExpanded,
-    coordinates,
-    maxElevation,
-    minElevation,
-  });
+  const { xTicks, xRefLines, yTicks, yRefLines, yDomain, dashedZeroLine } =
+    useGraphTicks({
+      isExpanded,
+      coordinates,
+      maxElevation,
+      minElevation,
+    });
   const elevationGraphData = getElevationGraphData(coordinates);
 
   useEffect(() => {
@@ -133,7 +134,7 @@ export const ElevationGraph = ({
               onActiveIndexChange(null);
             }}
             onMouseMove={(event) => {
-              if (event.activeIndex) {
+              if (event.activeIndex !== undefined) {
                 onActiveIndexChange(getActiveIndexValue(event.activeIndex));
               }
             }}
@@ -144,27 +145,35 @@ export const ElevationGraph = ({
               onActiveIndexChange(null);
             }}
             onTouchMove={(event) => {
-              if (event.activeIndex) {
+              if (event.activeIndex !== undefined) {
                 onActiveIndexChange(getActiveIndexValue(event.activeIndex));
               }
             }}
           >
-            {[...xTicks, lastDistance].map((tick) => (
+            {xRefLines.map((refLine) => (
               <ReferenceLine
-                key={`x-${tick}`}
-                x={tick}
+                key={`x-${refLine}`}
+                x={refLine}
                 stroke={gridColor}
                 zIndex={0}
               />
             ))}
-            {yTicks.map((tick) => (
+            {yRefLines.map((refLine) => (
               <ReferenceLine
-                key={`y-${tick}`}
-                y={tick}
+                key={`y-${refLine}`}
+                y={refLine}
                 stroke={gridColor}
                 zIndex={0}
               />
             ))}
+            {dashedZeroLine && (
+              <ReferenceLine
+                y={0}
+                stroke={gridColor}
+                strokeDasharray="5 5"
+                zIndex={0}
+              />
+            )}
             <Tooltip
               active={isTooltipActive === false ? false : undefined}
               cursor={{
@@ -191,7 +200,7 @@ export const ElevationGraph = ({
               type="number"
               dataKey="value"
               width={yAxisWidth}
-              domain={[yTicks[0], yTicks[yTicks.length - 1]]}
+              domain={yDomain}
               axisLine={{ stroke: gridColor, strokeWidth: AXIS_LINE_WIDTH }}
               ticks={yTicks}
               tick={{ fill: textColor, fontSize: xsText }}

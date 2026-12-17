@@ -7,7 +7,6 @@ import { useMediaQuery } from '~/hooks/useMediaQuery';
 import { Icon, Tooltip } from '~/primitives';
 import type { PointOfInterest, PublicRoute } from '~/types';
 import { convertRemToPixels, spacingPx } from '~/utils';
-import { isInnerWaypoint } from '~/utils/route';
 
 import { useWidgetAnimationDuration } from '../../hooks/useWidgetAnimationDuration';
 import { useElevationGraphHeight } from '../../hooks/useElevationGraphHeight';
@@ -75,7 +74,6 @@ export const RouteOverlay = ({
   const waypoints = useMemo(() => activeRoute?.waypoints ?? [], [activeRoute]);
   const hasPointsOfInterest = pointsOfInterest.length > 0;
   const hasWaypoints = waypoints.length > 0;
-  const hasInnerWaypoints = waypoints.filter(isInnerWaypoint).length > 0;
   const hasAnyPoiOrWaypoints = hasPointsOfInterest || hasWaypoints;
 
   // Reset state when route changes
@@ -155,7 +153,7 @@ export const RouteOverlay = ({
         settings={settings}
         width={settingsDrawerWidth}
         isOpen={activeDrawer === 'settings'}
-        hasInnerWaypoints={hasInnerWaypoints}
+        hasWaypoints={hasWaypoints}
         hasPointsOfInterest={hasPointsOfInterest}
         onClose={() => setActiveDrawer(null)}
       />

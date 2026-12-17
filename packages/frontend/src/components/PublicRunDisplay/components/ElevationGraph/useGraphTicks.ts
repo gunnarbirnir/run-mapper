@@ -18,24 +18,19 @@ export const useGraphTicks = ({
   coordinates,
   maxElevation,
   minElevation,
-}: UseGraphTicksProps): {
-  xTicks: number[];
-  lastDistance: number;
-  yTicks: number[];
-} => {
+}: UseGraphTicksProps) => {
   const { width: windowWidth } = useWindowDimensions();
   const { height: graphHeight } = useElevationGraphHeight(isExpanded);
   const lastDistance =
     coordinates.length > 0
       ? (coordinates[coordinates.length - 1].distance ?? 0)
       : 0;
-  const lastKm = Math.floor(lastDistance);
-  const maxXTicks = Math.floor(windowWidth / MIN_X_TICK_WIDTH);
-  // -1 because n ticks create n-1 sections
-  const xTickStep = Math.max(1, Math.ceil(lastKm / Math.max(maxXTicks - 1, 1)));
+  const lastKm = Math.ceil(lastDistance);
+  const maxXSections = Math.max(1, Math.floor(windowWidth / MIN_X_TICK_WIDTH));
+  const xTickStep = Math.max(1, Math.ceil(lastKm / maxXSections));
 
   const xTicks: number[] = [];
-  for (let tick = xTickStep; tick <= lastKm; tick += xTickStep) {
+  for (let tick = xTickStep; tick < lastKm; tick += xTickStep) {
     xTicks.push(tick);
   }
 
@@ -45,8 +40,8 @@ export const useGraphTicks = ({
   yMin = yMin < 0 ? yMin : 0;
 
   const yRange = yMax - yMin;
-  const maxYTicks = Math.floor(graphHeight / MIN_Y_TICK_HEIGHT);
-  const minYTickStep = yRange / Math.max(maxYTicks - 1, 1);
+  const maxYSections = Math.max(1, Math.floor(graphHeight / MIN_Y_TICK_HEIGHT));
+  const minYTickStep = yRange / maxYSections;
 
   // Find appropriate tick step (5, 10, or multiple of 10)
   let yTickStep: number;
@@ -58,15 +53,19 @@ export const useGraphTicks = ({
     yTickStep = Math.ceil(minYTickStep / 10) * 10;
   }
 
-  const yTicks: number[] = [];
-  for (let tick = yMin; tick < yMax; tick += yTickStep) {
+  let yTicks: number[] = [];
+  for (let tick = yMin; tick <= yMax; tick += yTickStep) {
     yTicks.push(tick);
   }
-  yTicks.push(yMax);
+  yTicks = yTicks.length >= 2 ? yTicks : [0, 5];
+  const yRefLines = yTicks.includes(yMax) ? yTicks : [...yTicks, yMax];
 
   return {
     xTicks,
-    lastDistance,
-    yTicks: yTicks.length >= 2 ? yTicks : [0, 5],
+    xRefLines: [...xTicks, lastDistance],
+    yTicks,
+    yRefLines,
+    yDomain: [yRefLines[0], yRefLines[yRefLines.length - 1]],
+    dashedZeroLine: !yTicks.includes(0),
   };
 };

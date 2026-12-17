@@ -32,8 +32,9 @@ export const WaypointsToolbar = ({
   );
   const previousWaypoint = waypoints[activeWaypointIndex - 1];
   const nextWaypoint = waypoints[activeWaypointIndex + 1];
-  const previousDisabled = activeWaypointIndex === 0;
-  const nextDisabled = activeWaypointIndex === waypoints.length - 1;
+  const previousDisabled = activeWaypointIndex <= 0;
+  const nextDisabled =
+    activeWaypointIndex === -1 || activeWaypointIndex === waypoints.length - 1;
 
   const goToPreviousWaypoint = useCallback(() => {
     setActiveWaypoint(previousWaypoint.id);

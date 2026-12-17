@@ -4,10 +4,13 @@ import type { PublicRun, PublicRoute } from '~/types';
 import { getRunBasePath } from '~/utils';
 
 const findRoute = (routes: PublicRoute[], routeId?: string) => {
-  if (!routeId) {
+  const route = routes.find((route) => route.id === routeId);
+
+  if (!routeId || !route) {
     return routes.length > 0 ? routes[0] : null;
   }
-  return routes.find((route) => route.id === routeId) ?? null;
+
+  return route;
 };
 
 export const useActiveRoute = ({
