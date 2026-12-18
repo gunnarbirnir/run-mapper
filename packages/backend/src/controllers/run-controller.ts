@@ -152,8 +152,8 @@ export class RunController {
         return c.json(
           {
             success: false,
-            error: 'Slug already exists',
-            message: 'publicSlug is already in use',
+            error: 'Slug exists',
+            message: 'Slug is already in use',
           },
           409,
         );
