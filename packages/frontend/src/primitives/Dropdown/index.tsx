@@ -14,6 +14,7 @@ export interface DropdownProps {
   placeholder?: string;
   className?: string;
   popupClassName?: string;
+  itemClassName?: string;
   style?: CSSProperties;
   onChange?: (value: string | null) => void;
   onValuesChange?: (value: string[]) => void;
@@ -42,6 +43,7 @@ export const Dropdown = ({
   placeholder,
   className,
   popupClassName,
+  itemClassName,
   style,
   onChange,
   onValuesChange,
@@ -116,6 +118,7 @@ export const Dropdown = ({
                     'grid cursor-pointer grid-cols-[0.75rem_1fr] items-center gap-2 py-2 pr-4 pl-3 text-sm leading-4 outline-none select-none pointer-coarse:py-2.5 pointer-coarse:text-[0.925rem]',
                     GROUP_DATA_CLASSES,
                     HIGHLIGHTED_CLASSES,
+                    itemClassName,
                   )}
                 >
                   <Select.ItemIndicator className="col-start-1">

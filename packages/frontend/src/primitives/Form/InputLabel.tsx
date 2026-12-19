@@ -3,12 +3,13 @@ import { useMediaQuery } from '~/hooks/useMediaQuery';
 
 import { Text } from '../Text';
 import { Icon } from '../Icon';
-import { Tooltip } from '../Tooltip';
+import { Tooltip, type TooltipSide } from '../Tooltip';
 
 interface InputLabelProps {
   children: string;
   htmlFor?: string;
   infoText?: string;
+  tooltipSide?: TooltipSide;
   className?: string;
 }
 
@@ -16,6 +17,7 @@ export const InputLabel = ({
   children,
   htmlFor,
   infoText,
+  tooltipSide,
   className,
 }: InputLabelProps) => {
   const { isSmallScreen } = useMediaQuery();
@@ -30,7 +32,7 @@ export const InputLabel = ({
         {children}
       </Text>
       {infoText && !isSmallScreen ? (
-        <Tooltip label={infoText}>
+        <Tooltip label={infoText} side={tooltipSide}>
           <Icon name="info" className="size-4 text-gray-500" />
         </Tooltip>
       ) : null}

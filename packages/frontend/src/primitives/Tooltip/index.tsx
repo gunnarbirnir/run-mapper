@@ -3,11 +3,19 @@ import { Tooltip as BaseUiTooltip } from '@base-ui/react/tooltip';
 
 import { cn } from '~/utils';
 
+export type TooltipSide =
+  | 'top'
+  | 'bottom'
+  | 'left'
+  | 'right'
+  | 'inline-end'
+  | 'inline-start';
+
 interface TooltipProps {
   label: string;
   children: ReactNode;
   disabled?: boolean;
-  side?: 'top' | 'bottom' | 'left' | 'right' | 'inline-end' | 'inline-start';
+  side?: TooltipSide;
   sideOffset?: number;
   className?: string;
   triggerClassName?: string;

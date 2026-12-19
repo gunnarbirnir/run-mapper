@@ -89,6 +89,7 @@ export const RunEditor = ({
   const {
     isEditingPoiCoordinates,
     isViewingMapOnSmallScreen,
+    routingMode,
     setIsEditingPoiCoordinates,
     setEditPointOfInterestType,
     setEditWaypointType,
@@ -100,6 +101,7 @@ export const RunEditor = ({
   const activeRouteState = useActiveRoute({
     panelIsOpen: routePanelState.showPanel,
     currentEditRoute,
+    routingMode,
   });
   const {
     activeRouteCoordinates,
