@@ -9,7 +9,6 @@ import type {
   RunUpdate,
   SuccessMessage,
 } from '~/types';
-import { getBoundingBox } from '~/utils/route';
 
 import { EditorFooter } from './components/EditorFooter';
 import { EditorMap, useMapState, useActiveRoute } from './components/EditorMap';
@@ -18,6 +17,7 @@ import { SidePanelContainer } from './components/SidePanelContainer';
 import { usePanelState } from './hooks/usePanelState';
 import { useRootPanelState } from './hooks/useRootPanelState';
 import { useWaypointCurrentItems } from './hooks/useWaypointCurrentItems';
+import { getInitialBoundingBox } from './utils';
 
 interface RunEditorProps {
   existingRun?: EditorRun;
@@ -73,16 +73,16 @@ export const RunEditor = ({
   );
   const initialBoundingBox = useMemo(
     () =>
-      pointOfInterestPanelState.currentItems.length
-        ? getBoundingBox(
-            pointOfInterestPanelState.currentItems.map(
-              (poi) => poi.coordinates,
-            ),
-          )
-        : routePanelState.currentItems.length
-          ? routePanelState.currentItems[0].boundingBox
-          : undefined,
-    [pointOfInterestPanelState.currentItems, routePanelState.currentItems],
+      getInitialBoundingBox({
+        routes: routePanelState.currentItems,
+        pointsOfInterest: pointOfInterestPanelState.currentItems,
+        defaultRouteId: existingRun?.defaultRouteId,
+      }),
+    [
+      routePanelState.currentItems,
+      pointOfInterestPanelState.currentItems,
+      existingRun?.defaultRouteId,
+    ],
   );
 
   const mapState = useMapState();
