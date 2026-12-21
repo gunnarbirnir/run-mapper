@@ -166,9 +166,6 @@ export const useActiveRoute = ({
     setRouteData(currentEditRoute);
     setActiveRouteCoordinates(currentEditRouteCoordinates);
     setActiveRouteControlPoints(currentEditRouteControlPoints);
-    cachedRouteBetweenPointsRef.current = getUpdatedCachedRoutes(
-      currentEditRouteCoordinates,
-    );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [routeEditId, resetActiveRoute]);
 
@@ -191,6 +188,11 @@ export const useActiveRoute = ({
 
       try {
         for (const point of activeRouteControlPoints) {
+          // To prevent unnecessary network calls
+          if (hasBeenCancelled) {
+            return;
+          }
+
           if (previousPoint) {
             const segmentIdentifier = getSegmentIdentifier(
               previousPoint,
