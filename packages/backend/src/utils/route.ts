@@ -160,7 +160,10 @@ export const getElevationStats = (
   const elevations = coordinates.map((c) => c.elevation ?? 0);
   const elevationGain = calculateElevationGain(elevations);
   const elevationLoss = calculateElevationLoss(elevations);
-  const netElevation = elevationGain - elevationLoss;
+  const netElevation = roundNumber(
+    elevationGain - elevationLoss,
+    ELEVATION_DECIMALS,
+  );
   const maxElevation = calculateMaxElevation(elevations).value;
   const minElevation = calculateMinElevation(elevations).value;
 

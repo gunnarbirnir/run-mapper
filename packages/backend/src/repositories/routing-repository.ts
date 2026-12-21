@@ -1,8 +1,11 @@
 import type { Coordinates, DirectionsResponse } from '../types/index.js';
+import { roundNumber } from '../utils/index.js';
+import { ELEVATION_DECIMALS } from '../config/constants.js';
 
 const MAPBOX_DIRECTIONS_BASE_URL =
   'https://api.mapbox.com/directions/v5/mapbox';
-const ELEVATION_BASE_URL = 'https://api.open-meteo.com/v1/elevation';
+const GOOGLE_ELEVATION_BASE_URL =
+  'https://maps.googleapis.com/maps/api/elevation/json';
 const ELEVATION_BATCH_SIZE = 100;
 
 export class RoutingRepository {
@@ -20,7 +23,7 @@ export class RoutingRepository {
     );
     return await response.json();
   }
-  
+
   async getRouteElevations(coordinates: Coordinates[]): Promise<number[]> {
     const batches: Coordinates[][] = [];
     for (let i = 0; i < coordinates.length; i += ELEVATION_BATCH_SIZE) {
@@ -29,14 +32,19 @@ export class RoutingRepository {
 
     const elevationBatches = await Promise.all(
       batches.map(async (batch) => {
-        const latitudes = batch.map((coordinate) => coordinate.lat).join(',');
-        const longitudes = batch.map((coordinate) => coordinate.lng).join(',');
+        const locations = batch
+          .map((coordinate) => `${coordinate.lat},${coordinate.lng}`)
+          .join('|');
 
         const response = await fetch(
-          `${ELEVATION_BASE_URL}?latitude=${latitudes}&longitude=${longitudes}`,
+          `${GOOGLE_ELEVATION_BASE_URL}?locations=${locations}&key=${process.env.GOOGLE_MAPS_API_KEY}`,
         );
-        const data = (await response.json()) as { elevation: number[] };
-        return data.elevation;
+        const data = (await response.json()) as {
+          results: { elevation: number }[];
+        };
+        return data.results.map((r) =>
+          roundNumber(r.elevation, ELEVATION_DECIMALS),
+        );
       }),
     );
 
