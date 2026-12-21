@@ -1,7 +1,12 @@
 import { useState, useRef, useCallback } from 'react';
 import { Map } from 'mapbox-gl';
 
-import { Coordinates, PointOfInterestType, WaypointType } from '~/types';
+import {
+  Coordinates,
+  PointOfInterestType,
+  RoutingMode,
+  WaypointType,
+} from '~/types';
 import { useMediaQuery } from '~/hooks/useMediaQuery';
 
 export const useMapState = () => {
@@ -31,6 +36,7 @@ export const useMapState = () => {
   const [editWaypointCoordinates, setEditWaypointCoordinates] =
     useState<Coordinates | null>(null);
   const [isViewingMap, setIsViewingMapOnSmallScreen] = useState(false);
+  const [routingMode, setRoutingMode] = useState<RoutingMode | null>('walking');
   const isViewingMapOnSmallScreen = isSmallScreen && isViewingMap;
 
   const fitToInitialBounds = useCallback(() => {
@@ -48,6 +54,7 @@ export const useMapState = () => {
     editWaypointType,
     editWaypointCoordinates,
     isViewingMapOnSmallScreen,
+    routingMode,
     fitToInitialBounds,
     onUpdatePoiCoordinates,
     setIsMapLoaded,
@@ -57,6 +64,7 @@ export const useMapState = () => {
     setEditWaypointType,
     setEditWaypointCoordinates,
     setIsViewingMapOnSmallScreen,
+    setRoutingMode,
     mapRef,
     fitToInitialBoundsRef,
     isResettingBoundsRef,

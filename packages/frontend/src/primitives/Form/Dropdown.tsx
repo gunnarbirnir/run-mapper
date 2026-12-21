@@ -3,14 +3,17 @@ import { cn } from '~/utils';
 import { Dropdown as DropdownComponent, type DropdownProps } from '../Dropdown';
 import { Text } from '../Text';
 import { InputLabel } from './InputLabel';
+import { TooltipSide } from '../Tooltip';
 
 interface DropdownInputProps extends Omit<DropdownProps, 'onChange' | 'id'> {
   id: string;
   label: string;
   error?: string;
   infoText?: string;
+  tooltipSide?: TooltipSide;
   containerClassName?: string;
   labelClassName?: string;
+  itemClassName?: string;
   onChange?: (value: string) => void;
 }
 
@@ -19,16 +22,23 @@ export const DropdownInput = ({
   label,
   error,
   infoText,
+  tooltipSide,
   className,
   containerClassName,
   labelClassName,
   popupClassName,
+  itemClassName,
   onChange,
   ...props
 }: DropdownInputProps) => {
   return (
     <div className={containerClassName}>
-      <InputLabel htmlFor={id} className={labelClassName} infoText={infoText}>
+      <InputLabel
+        htmlFor={id}
+        className={labelClassName}
+        infoText={infoText}
+        tooltipSide={tooltipSide}
+      >
         {label}
       </InputLabel>
       <DropdownComponent
@@ -46,6 +56,7 @@ export const DropdownInput = ({
         onChange={(val) => {
           onChange?.(val ?? '');
         }}
+        itemClassName={itemClassName}
       />
       {error && <Text className="text-error-600 mt-2 text-xs">{error}</Text>}
     </div>

@@ -106,3 +106,5 @@ export type MapStyle = 'standard' | 'satellite';
 export type LineFeature = GeoJSON.Feature<GeoJSON.LineString>;
 
 export type SuccessMessage = { message: string; timestamp: number };
+
+export type RoutingMode = 'driving' | 'walking';

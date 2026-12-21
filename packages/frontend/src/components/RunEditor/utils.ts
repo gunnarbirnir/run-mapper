@@ -1,5 +1,37 @@
-import type { Waypoint } from '~/types';
+import type {
+  PointOfInterest,
+  PublicRoute,
+  Waypoint,
+  BoundingBox,
+} from '~/types';
 import { generateId } from '~/utils';
+import { getBoundingBox } from '~/utils/route';
+
+export const getInitialBoundingBox = ({
+  routes,
+  pointsOfInterest,
+  defaultRouteId,
+}: {
+  routes: PublicRoute[];
+  pointsOfInterest: PointOfInterest[];
+  defaultRouteId: string | undefined;
+}): BoundingBox | undefined => {
+  if (routes.length) {
+    if (defaultRouteId) {
+      const defaultRoute = routes.find((route) => route.id === defaultRouteId);
+      if (defaultRoute) {
+        return defaultRoute.boundingBox;
+      }
+      return routes[0].boundingBox;
+    }
+  }
+
+  if (pointsOfInterest.length) {
+    return getBoundingBox(pointsOfInterest.map((poi) => poi.coordinates));
+  }
+
+  return undefined;
+};
 
 export const getStartAndEndWaypoints = (): Waypoint[] => {
   return [

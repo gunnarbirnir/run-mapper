@@ -7,12 +7,14 @@ import type {
   ApiResponse,
   RouteData,
   PublicRoute,
+  RoutingMode,
 } from '~/types';
 import { api } from '~/service';
 
 interface UseActiveRouteProps {
   panelIsOpen: boolean;
   currentEditRoute: PublicRoute | undefined;
+  routingMode: RoutingMode | null;
 }
 
 const getSegmentIdentifier = (
@@ -49,6 +51,7 @@ const getUpdatedCachedRoutes = (activeRouteCoordinates: RouteCoordinates[]) => {
 export const useActiveRoute = ({
   panelIsOpen,
   currentEditRoute,
+  routingMode,
 }: UseActiveRouteProps) => {
   const queryClient = useQueryClient();
   const cachedRouteBetweenPointsRef = useRef<
@@ -111,12 +114,14 @@ export const useActiveRoute = ({
       startLng: number;
       endLat: number;
       endLng: number;
+      mode: RoutingMode;
     }) => {
       const searchParams = new URLSearchParams({
         startLat: String(params.startLat),
         startLng: String(params.startLng),
         endLat: String(params.endLat),
         endLng: String(params.endLng),
+        mode: params.mode,
       });
 
       return queryClient.fetchQuery<ApiResponse<CoordinatesWithId[]>>({
@@ -161,9 +166,6 @@ export const useActiveRoute = ({
     setRouteData(currentEditRoute);
     setActiveRouteCoordinates(currentEditRouteCoordinates);
     setActiveRouteControlPoints(currentEditRouteControlPoints);
-    cachedRouteBetweenPointsRef.current = getUpdatedCachedRoutes(
-      currentEditRouteCoordinates,
-    );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [routeEditId, resetActiveRoute]);
 
@@ -181,10 +183,16 @@ export const useActiveRoute = ({
 
     const updateActiveRouteCoordinates = async () => {
       const updatedActiveRouteCoordinates: RouteCoordinates[] = [];
+      const readFromCache: Record<string, boolean> = {};
       let previousPoint: RouteCoordinates | null = null;
 
       try {
         for (const point of activeRouteControlPoints) {
+          // To prevent unnecessary network calls
+          if (hasBeenCancelled) {
+            return;
+          }
+
           if (previousPoint) {
             const segmentIdentifier = getSegmentIdentifier(
               previousPoint,
@@ -192,32 +200,38 @@ export const useActiveRoute = ({
             );
             const cachedRouteBetweenPoints =
               cachedRouteBetweenPointsRef.current[segmentIdentifier];
+            readFromCache[segmentIdentifier] = true;
 
             if (cachedRouteBetweenPoints) {
               updatedActiveRouteCoordinates.push(...cachedRouteBetweenPoints);
             } else {
-              setIsLoadingRouteBetweenPoints(true);
-              setCoordinatesError(null);
+              if (routingMode) {
+                setIsLoadingRouteBetweenPoints(true);
+                setCoordinatesError(null);
 
-              const { data: routeBetweenPoints } =
-                await fetchRouteBetweenPoints({
-                  startLat: previousPoint.lat,
-                  startLng: previousPoint.lng,
-                  endLat: point.lat,
-                  endLng: point.lng,
-                });
-              const formattedRouteBetweenPoints = routeBetweenPoints.map(
-                (coord) => ({
-                  ...coord,
-                  isControlPoint: false,
-                }),
-              );
+                const { data: routeBetweenPoints } =
+                  await fetchRouteBetweenPoints({
+                    startLat: previousPoint.lat,
+                    startLng: previousPoint.lng,
+                    endLat: point.lat,
+                    endLng: point.lng,
+                    mode: routingMode,
+                  });
+                const formattedRouteBetweenPoints = routeBetweenPoints.map(
+                  (coord) => ({
+                    ...coord,
+                    isControlPoint: false,
+                  }),
+                );
 
-              updatedActiveRouteCoordinates.push(
-                ...formattedRouteBetweenPoints,
-              );
-              cachedRouteBetweenPointsRef.current[segmentIdentifier] =
-                formattedRouteBetweenPoints;
+                updatedActiveRouteCoordinates.push(
+                  ...formattedRouteBetweenPoints,
+                );
+                cachedRouteBetweenPointsRef.current[segmentIdentifier] =
+                  formattedRouteBetweenPoints;
+              } else {
+                cachedRouteBetweenPointsRef.current[segmentIdentifier] = [];
+              }
             }
           }
 
@@ -231,6 +245,12 @@ export const useActiveRoute = ({
         if (!hasBeenCancelled) {
           setActiveRouteCoordinates(updatedActiveRouteCoordinates);
           activeRouteControlPointsRef.current = activeRouteControlPoints;
+          // Remove unused cached entries, in case the same segment will be added again with a different mode
+          cachedRouteBetweenPointsRef.current = Object.fromEntries(
+            Object.entries(cachedRouteBetweenPointsRef.current).filter(
+              ([key]) => readFromCache[key],
+            ),
+          ) as Record<string, RouteCoordinates[]>;
         }
       } catch {
         if (!hasBeenCancelled) {
@@ -252,6 +272,7 @@ export const useActiveRoute = ({
       hasBeenCancelled = true;
       setIsLoadingRouteBetweenPoints(false);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeRouteControlPoints, fetchRouteBetweenPoints]);
 
   useEffect(() => {

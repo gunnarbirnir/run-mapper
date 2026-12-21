@@ -56,7 +56,7 @@ export const validatePointsOfInterestBody = (
       error: {
         status: 400,
         error: 'Invalid payload',
-        message: 'pointsOfInterest must be an array of objects',
+        message: 'Points of interest must be an array of objects',
       },
     };
   }
@@ -70,7 +70,7 @@ export const validatePointsOfInterestBody = (
       error: {
         status: 400,
         error: 'Invalid payload',
-        message: 'pointsOfInterest.name must be a string',
+        message: 'POI name must be a non-empty string',
       },
     };
   }
@@ -83,7 +83,7 @@ export const validatePointsOfInterestBody = (
       error: {
         status: 400,
         error: 'Invalid payload',
-        message: `pointsOfInterest.name must be at most ${MAX_RUN_NAME_LENGTH} characters`,
+        message: `POI name must be at most ${MAX_RUN_NAME_LENGTH} characters`,
       },
     };
   }
@@ -94,7 +94,7 @@ export const validatePointsOfInterestBody = (
       error: {
         status: 400,
         error: 'Invalid payload',
-        message: 'pointsOfInterest.description must be a string',
+        message: 'POI description must be a string',
       },
     };
   }
@@ -105,8 +105,7 @@ export const validatePointsOfInterestBody = (
       error: {
         status: 400,
         error: 'Invalid payload',
-        message:
-          'pointsOfInterest.coordinates must be a valid coordinates object',
+        message: 'POI coordinates object is invalid',
       },
     };
   }
@@ -124,7 +123,7 @@ export const validatePointsOfInterestBody = (
       error: {
         status: 400,
         error: 'Invalid payload',
-        message: 'pointsOfInterest.type must be a valid point of interest type',
+        message: 'POI type is invalid',
       },
     };
   }
@@ -158,7 +157,7 @@ export const validateWaypointBody = ({
       error: {
         status: 400,
         error: 'Invalid payload',
-        message: 'waypoints must be an array of objects',
+        message: 'Waypoints must be an array of objects',
       },
     };
   }
@@ -172,7 +171,7 @@ export const validateWaypointBody = ({
       error: {
         status: 400,
         error: 'Invalid payload',
-        message: 'waypoints.name must be a string',
+        message: 'Waypoint name must be a non-empty string',
       },
     };
   }
@@ -185,7 +184,7 @@ export const validateWaypointBody = ({
       error: {
         status: 400,
         error: 'Invalid payload',
-        message: `waypoints.name must be at most ${MAX_RUN_NAME_LENGTH} characters`,
+        message: `Waypoint name must be at most ${MAX_RUN_NAME_LENGTH} characters`,
       },
     };
   }
@@ -196,7 +195,7 @@ export const validateWaypointBody = ({
       error: {
         status: 400,
         error: 'Invalid payload',
-        message: 'waypoints.description must be a string',
+        message: 'Waypoint description must be a string',
       },
     };
   }
@@ -209,7 +208,7 @@ export const validateWaypointBody = ({
       error: {
         status: 400,
         error: 'Invalid payload',
-        message: 'waypoints.type must be a valid waypoint type',
+        message: 'Waypoint type is invalid',
       },
     };
   }
@@ -226,7 +225,7 @@ export const validateWaypointBody = ({
       error: {
         status: 400,
         error: 'Invalid payload',
-        message: 'waypoints.position must be a positive number',
+        message: 'Waypoint position must be a non-negative number',
       },
     };
   }
@@ -243,7 +242,7 @@ export const validateWaypointBody = ({
         status: 400,
         error: 'Invalid payload',
         message:
-          'waypoints.position does not correspond to a valid coordinates object',
+          'Waypoint position does not correspond to a valid coordinates object',
       },
     };
   }
@@ -254,7 +253,7 @@ export const validateWaypointBody = ({
       error: {
         status: 400,
         error: 'Invalid payload',
-        message: 'waypoints.amenities must be an array',
+        message: 'Waypoint amenities must be an array',
       },
     };
   }
@@ -267,7 +266,7 @@ export const validateWaypointBody = ({
       error: {
         status: 400,
         error: 'Invalid payload',
-        message: 'waypoints.amenities must be an array of valid waypoint types',
+        message: 'Waypoint amenities must be an array of valid waypoint types',
       },
     };
   }
@@ -296,7 +295,7 @@ export const validateRouteBody = (
       error: {
         status: 400,
         error: 'Invalid payload',
-        message: 'routes must be an array of objects',
+        message: 'Routes must be an array of objects',
       },
     };
   }
@@ -310,7 +309,7 @@ export const validateRouteBody = (
       error: {
         status: 400,
         error: 'Invalid payload',
-        message: 'routes.name must be a string',
+        message: 'Route name must be a non-empty string',
       },
     };
   }
@@ -323,7 +322,7 @@ export const validateRouteBody = (
       error: {
         status: 400,
         error: 'Invalid payload',
-        message: `routes.name must be at most ${MAX_RUN_NAME_LENGTH} characters`,
+        message: `Route name must be at most ${MAX_RUN_NAME_LENGTH} characters`,
       },
     };
   }
@@ -334,7 +333,7 @@ export const validateRouteBody = (
       error: {
         status: 400,
         error: 'Invalid payload',
-        message: 'routes.displayDistance must be a number',
+        message: 'Route display distance must be a number',
       },
     };
   }
@@ -347,7 +346,7 @@ export const validateRouteBody = (
       error: {
         status: 400,
         error: 'Invalid payload',
-        message: 'routes.coordinates does not form a valid bounding box',
+        message: 'Route coordinates do not form a valid bounding box',
       },
     };
   }
@@ -358,7 +357,7 @@ export const validateRouteBody = (
       error: {
         status: 400,
         error: 'Invalid payload',
-        message: 'routes.coordinates must be an array',
+        message: 'Route coordinates must be an array',
       },
     };
   }
@@ -369,8 +368,7 @@ export const validateRouteBody = (
       error: {
         status: 400,
         error: 'Invalid payload',
-        message:
-          'routes.coordinates must be an array of valid route coordinates',
+        message: 'Route coordinates are invalid',
       },
     };
   }
@@ -381,7 +379,7 @@ export const validateRouteBody = (
       error: {
         status: 400,
         error: 'Invalid payload',
-        message: `routes.coordinates must be at most ${MAX_ROUTE_COORDINATES} items`,
+        message: `Route coordinates must be at most ${MAX_ROUTE_COORDINATES} items`,
       },
     };
   }
@@ -402,7 +400,7 @@ export const validateRouteBody = (
       error: {
         status: 400,
         error: 'Invalid payload',
-        message: 'routes.waypoints must be an array',
+        message: 'Route waypoints must be an array',
       },
     };
   }
@@ -428,7 +426,7 @@ export const validateRouteBody = (
       error: {
         status: 400,
         error: 'Invalid payload',
-        message: `routes.waypoints must be at most ${MAX_ROUTE_WAYPOINTS} items`,
+        message: `Route waypoints must be at most ${MAX_ROUTE_WAYPOINTS} items`,
       },
     };
   }
@@ -446,18 +444,18 @@ export const validateRouteBody = (
       error: {
         status: 400,
         error: 'Invalid payload',
-        message: 'routes.waypoints must contain exactly one "start" waypoint',
+        message: 'Route waypoints must contain exactly one "start" waypoint',
       },
     };
   }
 
-  if (endCount > 1) {
+  if (endCount !== 1) {
     return {
       ok: false,
       error: {
         status: 400,
         error: 'Invalid payload',
-        message: 'routes.waypoints must contain exactly one "end" waypoint',
+        message: 'Route waypoints must contain exactly one "end" waypoint',
       },
     };
   }
@@ -500,7 +498,7 @@ export const validateCreateRunBody = (
       error: {
         status: 400,
         error: 'Invalid payload',
-        message: 'name must be a string',
+        message: 'Run name must be a non-empty string',
       },
     };
   }
@@ -513,7 +511,7 @@ export const validateCreateRunBody = (
       error: {
         status: 400,
         error: 'Invalid payload',
-        message: `name must be at most ${MAX_RUN_NAME_LENGTH} characters`,
+        message: `Run name must be at most ${MAX_RUN_NAME_LENGTH} characters`,
       },
     };
   }
@@ -524,7 +522,7 @@ export const validateCreateRunBody = (
       error: {
         status: 400,
         error: 'Invalid payload',
-        message: 'publicSlug must be a string',
+        message: 'Run slug must be a string',
       },
     };
   }
@@ -538,7 +536,7 @@ export const validateCreateRunBody = (
         status: 400,
         error: 'Invalid payload',
         message:
-          'publicSlug must contain only lowercase letters, numbers, or hyphens and be 3-64 characters long',
+          'Run slug must contain only lowercase letters, numbers, or hyphens and be 3-64 characters long',
       },
     };
   }
@@ -549,7 +547,7 @@ export const validateCreateRunBody = (
       error: {
         status: 400,
         error: 'Invalid payload',
-        message: 'defaultRouteId must be a string',
+        message: 'Default route ID must be a string',
       },
     };
   }
@@ -564,7 +562,7 @@ export const validateCreateRunBody = (
       error: {
         status: 400,
         error: 'Invalid payload',
-        message: 'pointsOfInterest must be an array',
+        message: 'Points of interest must be an array',
       },
     };
   }
@@ -584,7 +582,7 @@ export const validateCreateRunBody = (
       error: {
         status: 400,
         error: 'Invalid payload',
-        message: `pointsOfInterest must be at most ${MAX_RUN_POINTS_OF_INTEREST} items`,
+        message: `Points of interest must be at most ${MAX_RUN_POINTS_OF_INTEREST} items`,
       },
     };
   }
@@ -595,7 +593,7 @@ export const validateCreateRunBody = (
       error: {
         status: 400,
         error: 'Invalid payload',
-        message: 'routes must be an array',
+        message: 'Routes must be an array',
       },
     };
   }
@@ -615,7 +613,7 @@ export const validateCreateRunBody = (
       error: {
         status: 400,
         error: 'Invalid payload',
-        message: `routes must be at most ${MAX_RUN_ROUTES} items`,
+        message: `Routes must be at most ${MAX_RUN_ROUTES} items`,
       },
     };
   }
@@ -663,7 +661,7 @@ export const validateUpdateRunBody = (
       error: {
         status: 400,
         error: 'Invalid payload',
-        message: 'name must be a string',
+        message: 'Run name must be a non-empty string',
       },
     };
   }
@@ -676,7 +674,7 @@ export const validateUpdateRunBody = (
       error: {
         status: 400,
         error: 'Invalid payload',
-        message: `name must be at most ${MAX_RUN_NAME_LENGTH} characters`,
+        message: `Run name must be at most ${MAX_RUN_NAME_LENGTH} characters`,
       },
     };
   }
@@ -687,7 +685,7 @@ export const validateUpdateRunBody = (
       error: {
         status: 400,
         error: 'Invalid payload',
-        message: 'defaultRouteId must be a string',
+        message: 'Default route ID must be a string',
       },
     };
   }
@@ -703,7 +701,7 @@ export const validateUpdateRunBody = (
       error: {
         status: 400,
         error: 'Invalid payload',
-        message: 'pointsOfInterest must be an array',
+        message: 'Points of interest must be an array',
       },
     };
   }
@@ -723,7 +721,7 @@ export const validateUpdateRunBody = (
       error: {
         status: 400,
         error: 'Invalid payload',
-        message: `pointsOfInterest must be at most ${MAX_RUN_POINTS_OF_INTEREST} items`,
+        message: `Points of interest must be at most ${MAX_RUN_POINTS_OF_INTEREST} items`,
       },
     };
   }
@@ -734,7 +732,7 @@ export const validateUpdateRunBody = (
       error: {
         status: 400,
         error: 'Invalid payload',
-        message: 'routes must be an array',
+        message: 'Routes must be an array',
       },
     };
   }
@@ -754,7 +752,7 @@ export const validateUpdateRunBody = (
       error: {
         status: 400,
         error: 'Invalid payload',
-        message: `routes must be at most ${MAX_RUN_ROUTES} items`,
+        message: `Routes must be at most ${MAX_RUN_ROUTES} items`,
       },
     };
   }
@@ -797,7 +795,7 @@ export const validateRouteDataBody = (
       error: {
         status: 400,
         error: 'Invalid payload',
-        message: 'coordinates must be an array',
+        message: 'Route coordinates must be an array',
       },
     };
   }
@@ -810,7 +808,7 @@ export const validateRouteDataBody = (
       error: {
         status: 400,
         error: 'Invalid payload',
-        message: `coordinates must be at most ${MAX_ROUTE_COORDINATES} items`,
+        message: `Route coordinates must be at most ${MAX_ROUTE_COORDINATES} items`,
       },
     };
   }
@@ -821,7 +819,7 @@ export const validateRouteDataBody = (
       error: {
         status: 400,
         error: 'Invalid payload',
-        message: 'coordinates must be an array of valid route coordinates',
+        message: 'Route coordinates are invalid',
       },
     };
   }

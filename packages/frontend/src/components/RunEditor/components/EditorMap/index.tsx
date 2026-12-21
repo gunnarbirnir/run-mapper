@@ -12,6 +12,7 @@ import { SelectedRoutePointToolbar } from './components/SelectedRoutePointToolba
 import { RouteCoordinatesToolbar } from './components/RouteCoordinatesToolbar';
 import { ViewMapToolbar } from './components/ViewMapToolbar';
 import { RouteStats } from './components/RouteStats';
+import { RoutingModeSelector } from './components/RoutingModeSelector';
 import { useDrawRoute } from './hooks/useDrawRoute';
 import { useLoadMap } from './hooks/useLoadMap';
 import { useMapCursor } from './hooks/useMapCursor';
@@ -58,6 +59,7 @@ export const EditorMap = ({
   editWaypointType,
   editWaypointCoordinates,
   isViewingMapOnSmallScreen,
+  routingMode,
   // Active route state
   activeRouteDistance,
   activeRouteCoordinates,
@@ -97,6 +99,7 @@ export const EditorMap = ({
   setActiveRouteControlPoints,
   setSelectedRoutePoint,
   setIsViewingMapOnSmallScreen,
+  setRoutingMode,
   // Refs
   mapRef,
   fitToInitialBoundsRef,
@@ -237,6 +240,15 @@ export const EditorMap = ({
           <RouteStats
             distance={activeRouteDistance}
             elevationGain={activeRouteElevationStats?.elevationGain ?? 0}
+            isAnimatingPanel={isAnyPanelAnimating}
+          />
+        )}
+      </AnimatePresence>
+      <AnimatePresence>
+        {isEditingRouteCoordinates && (
+          <RoutingModeSelector
+            routingMode={routingMode}
+            setRoutingMode={setRoutingMode}
           />
         )}
       </AnimatePresence>
