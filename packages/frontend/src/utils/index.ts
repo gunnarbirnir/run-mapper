@@ -115,3 +115,48 @@ export const formatDocumentTitle = (title: string) => {
 export const isTouchDevice = () => {
   return 'ontouchstart' in window || navigator.maxTouchPoints > 0;
 };
+
+export const clamp = (value: number, min = 0, max = 1) => {
+  if (min > max) {
+    [min, max] = [max, min];
+  }
+
+  return Math.max(min, Math.min(max, value));
+};
+
+export const normalize = (
+  number: number,
+  currentScaleMin: number,
+  currentScaleMax: number,
+  newScaleMin = 0,
+  newScaleMax = 1,
+) => {
+  const standardNormalization =
+    (number - currentScaleMin) / (currentScaleMax - currentScaleMin);
+
+  return (newScaleMax - newScaleMin) * standardNormalization + newScaleMin;
+};
+
+export const clampedNormalize = (
+  value: number,
+  currentScaleMin: number,
+  currentScaleMax: number,
+  newScaleMin = 0,
+  newScaleMax = 1,
+) => {
+  return clamp(
+    normalize(
+      value,
+      currentScaleMin,
+      currentScaleMax,
+      newScaleMin,
+      newScaleMax,
+    ),
+    newScaleMin,
+    newScaleMax,
+  );
+};
+
+export const isSafari = () => {
+  return /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+};

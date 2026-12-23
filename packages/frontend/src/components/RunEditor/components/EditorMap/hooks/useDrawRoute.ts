@@ -31,6 +31,7 @@ interface UseMapRouteProps {
   selectedRoutePoint: string | null;
   initialBounds: Bounds;
   activeRouteBoundingBox?: BoundingBox;
+  isLoadingRouteData: boolean;
   setActiveRouteControlPoints: Dispatch<SetStateAction<RouteCoordinates[]>>;
   setSelectedRoutePoint: Dispatch<SetStateAction<string | null>>;
   mapRef: RefObject<Map>;
@@ -48,6 +49,7 @@ export const useDrawRoute = ({
   selectedRoutePoint,
   initialBounds,
   activeRouteBoundingBox,
+  isLoadingRouteData,
   setActiveRouteControlPoints,
   setSelectedRoutePoint,
   mapRef,
@@ -142,11 +144,27 @@ export const useDrawRoute = ({
 
   // Fit to bounds
   useEffect(() => {
+    console.log('[gbo] props', {
+      isMapLoaded,
+      routePanelIsOpen,
+      routePanelIsAnimating,
+      initialBounds,
+      activeRouteBoundingBox,
+      isEditingRouteCoordinates,
+      activeRouteCoordinates,
+      waypointPanelIsOpen,
+      waypointPanelIsAnimating,
+      mapRef,
+      isResettingBoundsRef,
+      isLoadingRouteData,
+    });
+
     if (
       !isMapLoaded ||
       !mapRef.current ||
       routePanelIsAnimating ||
-      waypointPanelIsAnimating
+      waypointPanelIsAnimating ||
+      isLoadingRouteData
     ) {
       return;
     }
@@ -163,6 +181,7 @@ export const useDrawRoute = ({
       return;
     }
 
+    console.log('[gbo] useDrawRoute fitBounds', bounds);
     map.fitBounds(bounds, FIT_BOUNDS_CONFIG);
     isResettingBoundsRef.current = true;
   }, [
@@ -177,6 +196,7 @@ export const useDrawRoute = ({
     waypointPanelIsAnimating,
     mapRef,
     isResettingBoundsRef,
+    isLoadingRouteData,
   ]);
 
   // Handle update coordinates click

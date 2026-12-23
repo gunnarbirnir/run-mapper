@@ -186,6 +186,7 @@ export const EditorMap = ({
     selectedRoutePoint,
     initialBounds,
     activeRouteBoundingBox,
+    isLoadingRouteData,
     setActiveRouteControlPoints,
     setSelectedRoutePoint,
     mapRef,
