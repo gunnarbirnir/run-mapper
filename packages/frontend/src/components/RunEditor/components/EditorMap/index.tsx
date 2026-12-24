@@ -55,6 +55,7 @@ export const EditorMap = ({
   isMapLoaded,
   isAtInitialBounds,
   isEditingPoiCoordinates,
+  isProcessingRouteUpdates,
   editPointOfInterestType,
   editWaypointType,
   editWaypointCoordinates,
@@ -130,6 +131,7 @@ export const EditorMap = ({
   const showRouteStats =
     activeRouteDistance > 0 &&
     !isEditingRouteCoordinates &&
+    !isProcessingRouteUpdates &&
     !isLoadingRouteData &&
     !isSmallScreen;
 
@@ -181,6 +183,7 @@ export const EditorMap = ({
     waypointPanelIsOpen,
     waypointPanelIsAnimating,
     isEditingRouteCoordinates,
+    isProcessingRouteUpdates,
     isMapLoaded,
     activeRouteCoordinates,
     selectedRoutePoint,

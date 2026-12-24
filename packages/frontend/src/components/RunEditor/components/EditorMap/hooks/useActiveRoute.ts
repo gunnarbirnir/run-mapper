@@ -78,10 +78,14 @@ export const useActiveRoute = ({
   const [isLoadingRouteData, setIsLoadingRouteData] = useState(false);
   const [coordinatesError, setCoordinatesError] = useState<Error | null>(null);
   const [routeDataError, setRouteDataError] = useState<Error | null>(null);
+  // To prevent render of in-between states
+  const [isProcessingRouteUpdates, setIsProcessingRouteUpdates] =
+    useState(false);
 
   const activeRouteCoordinatesValue = useMemo(
     () =>
       !isEditingRouteCoordinates &&
+      !isProcessingRouteUpdates &&
       !isLoadingRouteData &&
       routeData?.coordinates
         ? routeData.coordinates
@@ -89,6 +93,7 @@ export const useActiveRoute = ({
     [
       activeRouteCoordinates,
       isEditingRouteCoordinates,
+      isProcessingRouteUpdates,
       isLoadingRouteData,
       routeData,
     ],
@@ -150,6 +155,12 @@ export const useActiveRoute = ({
       resetActiveRoute();
     }
   }, [panelIsOpen, resetActiveRoute]);
+
+  useEffect(() => {
+    if (isEditingRouteCoordinates) {
+      setIsProcessingRouteUpdates(true);
+    }
+  }, [isEditingRouteCoordinates]);
 
   useEffect(() => {
     resetActiveRoute();
@@ -279,7 +290,12 @@ export const useActiveRoute = ({
     let hasBeenCancelled = false;
 
     const updateRouteData = async () => {
-      if (isEditingRouteCoordinates || !routeHasBeenEdited) {
+      if (isEditingRouteCoordinates) {
+        return;
+      }
+
+      if (!routeHasBeenEdited) {
+        setIsProcessingRouteUpdates(false);
         return;
       }
 
@@ -303,11 +319,13 @@ export const useActiveRoute = ({
           if (!hasBeenCancelled) {
             setIsLoadingRouteData(false);
             setRouteHasBeenEdited(false);
+            setIsProcessingRouteUpdates(false);
           }
         }
       } else {
         setRouteData(null);
         setRouteHasBeenEdited(false);
+        setIsProcessingRouteUpdates(false);
       }
     };
 
@@ -331,6 +349,7 @@ export const useActiveRoute = ({
     activeRouteElevationStats: routeData?.elevationStats,
     activeRouteControlPoints,
     isEditingRouteCoordinates,
+    isProcessingRouteUpdates,
     selectedRoutePoint,
     isLoadingRouteBetweenPoints,
     isLoadingRouteData,
