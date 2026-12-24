@@ -174,12 +174,16 @@ export const sanitizeEditorRun = (runData: RunRecordWithId): EditorRun => {
 
 export const sanitizeRouteBetweenPoints = (
   directionsResponse: DirectionsResponse,
+  reverse: boolean = false,
 ): CoordinatesWithId[] => {
   if (directionsResponse.routes.length === 0) {
     return [];
   }
 
-  return directionsResponse.routes[0].geometry.coordinates
+  const routeCoords = [...directionsResponse.routes[0].geometry.coordinates];
+  const orderedCoords = reverse ? routeCoords.reverse() : routeCoords;
+
+  return orderedCoords
     .map((coordinate) => ({
       id: generateId(),
       lng: roundNumber(coordinate[0], COORDINATES_DECIMALS),

@@ -1,11 +1,12 @@
 import { motion } from 'framer-motion';
 import { useState } from 'react';
 
-import { Text, Button, Icon } from '~/primitives';
-import { DEFAULT_EASING } from '~/constants';
 import { PageLayout } from '~/components/PageLayout';
 import { ShaderBackground } from '~/components/ShaderBackground';
+import { DEFAULT_EASING } from '~/constants';
 import { useAuthState } from '~/hooks/useAuthState';
+import { Text } from '~/primitives';
+import { GetStartedButton } from './GetStartedButton';
 
 const FADE_IN_DURATION = 0.25;
 const FADE_IN_DISTANCE = 20;
@@ -68,10 +69,7 @@ export function Home() {
             onAnimationComplete={() => setInitialAnimationComplete(true)}
             className="last absolute top-10 flex w-full justify-center"
           >
-            <Button linkTo={user ? '/runs' : '/auth/signup'}>
-              Get started now
-              <Icon name="arrow" className="size-5 rotate-90" />
-            </Button>
+            <GetStartedButton isLoggedIn={Boolean(user)} />
           </motion.div>
           <motion.div
             initial={{ opacity: 1 }}

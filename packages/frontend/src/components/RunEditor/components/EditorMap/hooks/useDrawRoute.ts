@@ -27,10 +27,12 @@ interface UseMapRouteProps {
   waypointPanelIsAnimating: boolean;
   isMapLoaded: boolean;
   isEditingRouteCoordinates: boolean;
+  isProcessingRouteUpdates: boolean;
   activeRouteCoordinates: RouteCoordinates[];
   selectedRoutePoint: string | null;
   initialBounds: Bounds;
   activeRouteBoundingBox?: BoundingBox;
+  isLoadingRouteData: boolean;
   setActiveRouteControlPoints: Dispatch<SetStateAction<RouteCoordinates[]>>;
   setSelectedRoutePoint: Dispatch<SetStateAction<string | null>>;
   mapRef: RefObject<Map>;
@@ -44,10 +46,12 @@ export const useDrawRoute = ({
   waypointPanelIsAnimating,
   isMapLoaded,
   isEditingRouteCoordinates,
+  isProcessingRouteUpdates,
   activeRouteCoordinates,
   selectedRoutePoint,
   initialBounds,
   activeRouteBoundingBox,
+  isLoadingRouteData,
   setActiveRouteControlPoints,
   setSelectedRoutePoint,
   mapRef,
@@ -146,7 +150,8 @@ export const useDrawRoute = ({
       !isMapLoaded ||
       !mapRef.current ||
       routePanelIsAnimating ||
-      waypointPanelIsAnimating
+      waypointPanelIsAnimating ||
+      isLoadingRouteData
     ) {
       return;
     }
@@ -159,7 +164,12 @@ export const useDrawRoute = ({
           )
         : initialBounds;
 
-    if (!routePanelIsOpen || waypointPanelIsOpen || isEditingRouteCoordinates) {
+    if (
+      !routePanelIsOpen ||
+      waypointPanelIsOpen ||
+      isEditingRouteCoordinates ||
+      isProcessingRouteUpdates
+    ) {
       return;
     }
 
@@ -172,11 +182,13 @@ export const useDrawRoute = ({
     initialBounds,
     activeRouteBoundingBox,
     isEditingRouteCoordinates,
+    isProcessingRouteUpdates,
     activeRouteCoordinates,
     waypointPanelIsOpen,
     waypointPanelIsAnimating,
     mapRef,
     isResettingBoundsRef,
+    isLoadingRouteData,
   ]);
 
   // Handle update coordinates click
