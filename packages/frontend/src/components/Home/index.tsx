@@ -5,6 +5,7 @@ import { PageLayout } from '~/components/PageLayout';
 import { ShaderBackground } from '~/components/ShaderBackground';
 import { DEFAULT_EASING } from '~/constants';
 import { useAuthState } from '~/hooks/useAuthState';
+import { useMediaQuery } from '~/hooks/useMediaQuery';
 import { Text } from '~/primitives';
 import { GetStartedButton } from './GetStartedButton';
 
@@ -14,6 +15,7 @@ const FADE_IN_STAGGER = 0.1;
 
 export function Home() {
   const { user } = useAuthState();
+  const { isSmallScreen } = useMediaQuery();
   const [initialAnimationComplete, setInitialAnimationComplete] =
     useState(false);
   let fadeInStagger = 1;
@@ -46,7 +48,10 @@ export function Home() {
               }}
               onAnimationComplete={() => setInitialAnimationComplete(true)}
             >
-              <Text variant="subtle" className="text-lg">
+              <Text
+                variant="subtle"
+                className={isSmallScreen ? 'text-base' : 'text-lg'}
+              >
                 Create a beautiful, interactive map of your run route that
                 participants can explore before race day. Embed it on your event
                 page in seconds.
