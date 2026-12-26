@@ -335,12 +335,8 @@ export const useActiveRoute = ({
       hasBeenCancelled = true;
       setIsLoadingRouteData(false);
     };
-  }, [
-    activeRouteCoordinates,
-    isEditingRouteCoordinates,
-    routeHasBeenEdited,
-    fetchRouteData,
-  ]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeRouteCoordinates, isEditingRouteCoordinates, fetchRouteData]);
 
   return {
     activeRouteCoordinates: activeRouteCoordinatesValue,

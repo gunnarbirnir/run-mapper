@@ -103,7 +103,12 @@ export const RouteCoordinatesToolbar = ({
                   <Icon name="undo" className="size-5 rotate-y-180" />
                 </RoundButton>
               </Tooltip>
-              <Button color="gray" size="small" onClick={onClear}>
+              <Button
+                color="gray"
+                size="small"
+                onClick={onClear}
+                disabled={activeRouteControlPoints.length === 0}
+              >
                 Clear
               </Button>
             </div>
