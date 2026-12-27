@@ -1,6 +1,11 @@
+import { useRef, type ChangeEvent } from 'react';
+
 import { Button } from '~/primitives';
+import { RouteData } from '~/types';
 import { useMediaQuery } from '~/hooks/useMediaQuery';
 import { cn } from '~/utils';
+
+import { processGpxFile } from './utils';
 
 interface CoordinatesSectionContentProps {
   isEditingRouteCoordinates: boolean;
@@ -11,7 +16,8 @@ interface CoordinatesSectionContentProps {
   onCancelEditRouteCoordinates: () => void;
   onEditRouteCoordinates: () => void;
   onViewMap: () => void;
-  onUploadGpx: () => void;
+  onUploadGpx: (gpxRouteData: RouteData) => void;
+  setGpxUploadError: (error: string | null) => void;
   onClearCoordinates: () => void;
 }
 
@@ -23,8 +29,9 @@ export const CoordinatesSectionContent = ({
   onSaveRouteCoordinates,
   onCancelEditRouteCoordinates,
   onEditRouteCoordinates,
-  onUploadGpx,
   onViewMap,
+  onUploadGpx,
+  setGpxUploadError,
   onClearCoordinates,
 }: CoordinatesSectionContentProps) => {
   const { isSmallScreen } = useMediaQuery();
@@ -70,6 +77,7 @@ export const CoordinatesSectionContent = ({
         isSmallScreen={isSmallScreen}
         onViewMap={onViewMap}
         onUploadGpx={onUploadGpx}
+        setGpxUploadError={setGpxUploadError}
         onClearCoordinates={onClearCoordinates}
       />
     </div>
@@ -80,15 +88,19 @@ function CoordinatesSecondaryButton({
   hasAnyCoordinates,
   isSmallScreen,
   onViewMap,
-  onUploadGpx,
   onClearCoordinates,
+  onUploadGpx,
+  setGpxUploadError,
 }: {
   hasAnyCoordinates: boolean;
   isSmallScreen: boolean;
   onViewMap: () => void;
-  onUploadGpx: () => void;
   onClearCoordinates: () => void;
+  onUploadGpx: (gpxRouteData: RouteData) => void;
+  setGpxUploadError: (error: string | null) => void;
 }) {
+  const gpxFileInputRef = useRef<HTMLInputElement>(null);
+
   if (isSmallScreen) {
     return (
       <Button color="gray" size="small" onClick={onViewMap}>
@@ -97,13 +109,50 @@ function CoordinatesSecondaryButton({
     );
   }
 
-  return hasAnyCoordinates ? (
-    <Button color="errorOutline" size="small" onClick={onClearCoordinates}>
-      Clear
-    </Button>
-  ) : (
-    <Button color="gray" size="small" onClick={onUploadGpx}>
-      Upload GPX
-    </Button>
+  if (hasAnyCoordinates) {
+    return (
+      <Button color="errorOutline" size="small" onClick={onClearCoordinates}>
+        Clear
+      </Button>
+    );
+  }
+
+  const handleGpxFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+
+    if (!file || !file.name.toLowerCase().endsWith('.gpx')) {
+      return;
+    }
+
+    try {
+      setGpxUploadError(null);
+      const routeData = await processGpxFile(file);
+      onUploadGpx(routeData);
+    } catch (error) {
+      setGpxUploadError(
+        error instanceof Error ? error.message : 'Failed to upload GPX file',
+      );
+    }
+  };
+
+  return (
+    <>
+      <input
+        ref={gpxFileInputRef}
+        type="file"
+        accept=".gpx"
+        hidden
+        tabIndex={-1}
+        onChange={handleGpxFileChange}
+      />
+      <Button
+        color="gray"
+        size="small"
+        onClick={() => gpxFileInputRef.current?.click()}
+      >
+        Upload GPX
+      </Button>
+    </>
   );
 }

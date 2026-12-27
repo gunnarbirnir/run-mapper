@@ -14,6 +14,7 @@ import type {
   RunUpdate,
   ElevationStats,
   SuccessMessage,
+  RouteData,
 } from '~/types';
 
 import { type PanelState } from '../../hooks/usePanelState';
@@ -56,6 +57,7 @@ interface SidePanelContainerProps {
   setEditWaypointCoordinates: (coordinates: Coordinates | null) => void;
   setIsViewingMapOnSmallScreen: (isViewing: boolean) => void;
   setRouteHasBeenEdited: (hasBeenEdited: boolean) => void;
+  handleGpxUpload: (gpxRouteData: RouteData) => void;
   editRouteActionsRef: MapState['editRouteActionsRef'];
   onUpdatePoiCoordinatesRef: MapState['onUpdatePoiCoordinatesRef'];
 }
@@ -91,6 +93,7 @@ export const SidePanelContainer = ({
   setEditWaypointCoordinates,
   setIsViewingMapOnSmallScreen,
   setRouteHasBeenEdited,
+  handleGpxUpload,
   editRouteActionsRef,
   onUpdatePoiCoordinatesRef,
 }: SidePanelContainerProps) => {
@@ -218,6 +221,7 @@ export const SidePanelContainer = ({
               setIsEditingRouteCoordinates={setIsEditingRouteCoordinates}
               setHasUpdatedRouteWaypoints={setHasUpdatedRouteWaypoints}
               setRouteHasBeenEdited={setRouteHasBeenEdited}
+              handleGpxUpload={handleGpxUpload}
               editRouteActionsRef={editRouteActionsRef}
             />
           ),

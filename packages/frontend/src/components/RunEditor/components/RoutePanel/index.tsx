@@ -25,6 +25,7 @@ import {
   PublicRoute,
   Waypoint,
   ElevationStats,
+  RouteData,
 } from '~/types';
 import { formatNumber, getFieldError } from '~/utils';
 import { getBoundingBox, isSameRoute } from '~/utils/route';
@@ -57,6 +58,7 @@ interface RoutePanelProps extends PanelState<PublicRoute> {
   setIsEditingRouteCoordinates: (isEditing: boolean) => void;
   setHasUpdatedRouteWaypoints: (hasUpdated: boolean) => void;
   setRouteHasBeenEdited: (hasBeenEdited: boolean) => void;
+  handleGpxUpload: (gpxRouteData: RouteData) => void;
   editRouteActionsRef: MapState['editRouteActionsRef'];
 }
 
@@ -79,6 +81,15 @@ const routeFormSchema = z.object({
     )
     .min(2, 'At least 2 coordinates are required'),
 });
+
+const mapCoordinatesToFormValue = (coordinates: RouteCoordinates[]) => {
+  return coordinates.map((coordinate) => ({
+    ...coordinate,
+    // Required for types to match
+    elevation: coordinate.elevation,
+    distance: coordinate.distance,
+  }));
+};
 
 export const RoutePanel = ({
   editId,
@@ -109,6 +120,7 @@ export const RoutePanel = ({
   setIsEditingRouteCoordinates,
   setHasUpdatedRouteWaypoints,
   setRouteHasBeenEdited,
+  handleGpxUpload,
   editRouteActionsRef,
 }: RoutePanelProps) => {
   const nameId = useId('route-name');
@@ -123,6 +135,7 @@ export const RoutePanel = ({
   );
   const [clearCoordinatesDialogOpen, setClearCoordinatesDialogOpen] =
     useState(false);
+  const [gpxUploadError, setGpxUploadError] = useState<string | null>(null);
   const previousWaypointsRef = useRef(currentWaypoints);
 
   // Layout effect to prevent flicker of invalid waypoints
@@ -253,14 +266,7 @@ export const RoutePanel = ({
   }, [onClose, setIsEditingRouteCoordinates]);
 
   const saveRouteCoordinates = useCallback(() => {
-    onCoordinatesChange(
-      activeRouteCoordinates.map((coordinate) => ({
-        ...coordinate,
-        // Required for types to match
-        elevation: coordinate.elevation,
-        distance: coordinate.distance,
-      })),
-    );
+    onCoordinatesChange(mapCoordinatesToFormValue(activeRouteCoordinates));
     setRouteHasBeenEdited(true);
     onCoordinatesBlur();
     setIsEditingRouteCoordinates(false);
@@ -305,6 +311,15 @@ export const RoutePanel = ({
     setClearCoordinatesDialogOpen,
   ]);
 
+  const onGpxUpload = useCallback(
+    (gpxRouteData: RouteData) => {
+      handleGpxUpload(gpxRouteData);
+      onCoordinatesChange(mapCoordinatesToFormValue(gpxRouteData.coordinates));
+      onCoordinatesBlur();
+    },
+    [handleGpxUpload, onCoordinatesChange, onCoordinatesBlur],
+  );
+
   useEffect(() => {
     editRouteActionsRef.current.onSave = saveRouteCoordinates;
     editRouteActionsRef.current.onCancel = handleCancelEditRouteCoordinates;
@@ -313,6 +328,11 @@ export const RoutePanel = ({
     handleCancelEditRouteCoordinates,
     editRouteActionsRef,
   ]);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setGpxUploadError(null);
+  }, [isEditingRouteCoordinates, showPanel]);
 
   const {
     isEditing,
@@ -405,7 +425,8 @@ export const RoutePanel = ({
                     setIsEditingRouteCoordinates(true)
                   }
                   onViewMap={onViewMap}
-                  onUploadGpx={() => console.log('Upload GPX')}
+                  onUploadGpx={onGpxUpload}
+                  setGpxUploadError={setGpxUploadError}
                   onClearCoordinates={() => setClearCoordinatesDialogOpen(true)}
                 />
                 {coordinatesError ? (
@@ -416,6 +437,11 @@ export const RoutePanel = ({
                 {activeRouteError ? (
                   <StatusMessage status="error" className="mt-3">
                     {activeRouteError.message}
+                  </StatusMessage>
+                ) : null}
+                {gpxUploadError ? (
+                  <StatusMessage status="error" className="mt-3">
+                    {gpxUploadError}
                   </StatusMessage>
                 ) : null}
               </ItemsSection>

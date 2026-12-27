@@ -1,3 +1,4 @@
+import { ELEVATION_DECIMALS } from '~/constants';
 import { MAP_ICONS } from '~/constants/mapIcons';
 import type {
   Coordinates,
@@ -7,7 +8,9 @@ import type {
   WaypointType,
   BoundingBox,
   Waypoint,
+  ElevationStats,
 } from '~/types';
+import { roundNumber } from '~/utils';
 
 export const getBoundingBox = (coordinates: Coordinates[]): BoundingBox => {
   const minLat = Math.min(...coordinates.map((c) => c.lat));
@@ -43,6 +46,28 @@ export const getCoordinatesFromPosition = (
   }
 
   return closestCoordinate;
+};
+
+export const haversineDistance = (
+  coord1: Coordinates,
+  coord2: Coordinates,
+): number => {
+  const { lng: lng1, lat: lat1 } = coord1;
+  const { lng: lng2, lat: lat2 } = coord2;
+
+  const R = 6371; // Earth's radius in kilometers
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLng = ((lng2 - lng1) * Math.PI) / 180;
+
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos((lat1 * Math.PI) / 180) *
+      Math.cos((lat2 * Math.PI) / 180) *
+      Math.sin(dLng / 2) *
+      Math.sin(dLng / 2);
+
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c;
 };
 
 export const getWaypointPoiIcon = (icon: string): string => {
@@ -159,4 +184,90 @@ export const isSameRoute = (
   }
 
   return true;
+};
+
+const calculateElevationGain = (elevations: number[]): number => {
+  if (elevations.length < 2) {
+    return 0;
+  }
+
+  let totalGain = 0;
+  for (let i = 0; i < elevations.length - 1; i++) {
+    const diff = elevations[i + 1] - elevations[i];
+    if (diff > 0) {
+      totalGain += diff;
+    }
+  }
+
+  return roundNumber(totalGain, ELEVATION_DECIMALS);
+};
+
+const calculateElevationLoss = (elevations: number[]): number => {
+  if (elevations.length < 2) {
+    return 0;
+  }
+
+  let totalLoss = 0;
+  for (let i = 0; i < elevations.length - 1; i++) {
+    const diff = elevations[i] - elevations[i + 1];
+    if (diff > 0) {
+      totalLoss += diff;
+    }
+  }
+
+  return roundNumber(totalLoss, ELEVATION_DECIMALS);
+};
+
+const calculateMaxElevation = (
+  elevations: number[],
+): { value: number; index: number } => {
+  let maxValue = 0;
+  let maxIndex = 0;
+
+  for (let i = 0; i < elevations.length; i++) {
+    if (elevations[i] > maxValue) {
+      maxValue = elevations[i];
+      maxIndex = i;
+    }
+  }
+
+  return { value: roundNumber(maxValue, ELEVATION_DECIMALS), index: maxIndex };
+};
+
+const calculateMinElevation = (
+  elevations: number[],
+): { value: number; index: number } => {
+  let minValue = Infinity;
+  let minIndex = 0;
+
+  for (let i = 0; i < elevations.length; i++) {
+    if (elevations[i] < minValue) {
+      minValue = elevations[i];
+      minIndex = i;
+    }
+  }
+
+  return { value: roundNumber(minValue, ELEVATION_DECIMALS), index: minIndex };
+};
+
+export const getElevationStats = (
+  coordinates: { elevation?: number }[],
+): ElevationStats => {
+  const elevations = coordinates.map((c) => c.elevation ?? 0);
+  const elevationGain = calculateElevationGain(elevations);
+  const elevationLoss = calculateElevationLoss(elevations);
+  const netElevation = roundNumber(
+    elevationGain - elevationLoss,
+    ELEVATION_DECIMALS,
+  );
+  const maxElevation = calculateMaxElevation(elevations).value;
+  const minElevation = calculateMinElevation(elevations).value;
+
+  return {
+    elevationGain,
+    elevationLoss,
+    netElevation,
+    maxElevation,
+    minElevation,
+  };
 };

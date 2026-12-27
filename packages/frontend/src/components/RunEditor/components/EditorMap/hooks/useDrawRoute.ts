@@ -8,6 +8,7 @@ import {
   type MutableRefObject,
 } from 'react';
 
+import { COORDINATES_DECIMALS } from '~/constants';
 import type { RouteCoordinates, Bounds, BoundingBox } from '~/types';
 import {
   getLineFeature,
@@ -15,7 +16,7 @@ import {
   formatBounds,
   getRoutePointElement,
 } from '~/utils/map';
-import { FIT_BOUNDS_CONFIG, COORDINATES_DECIMALS } from '~/constants/map';
+import { FIT_BOUNDS_CONFIG } from '~/constants/map';
 import { useMapHandlers } from '~/hooks/useMapHandlers';
 import { getBoundingBox } from '~/utils/route';
 import { generateId, roundNumber, isTouchDevice } from '~/utils';
