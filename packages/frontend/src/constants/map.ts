@@ -27,8 +27,6 @@ export const MAP_STYLES: Record<MapStyle, string> = {
   satellite: 'mapbox://styles/mapbox/standard-satellite',
 };
 
-export const COORDINATES_DECIMALS = 6;
-
 // Reykjavík
 export const DEFAULT_MAP_BOUNDS: Bounds = [
   [-22.17, 64.02],

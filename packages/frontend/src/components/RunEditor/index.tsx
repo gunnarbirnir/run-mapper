@@ -115,6 +115,7 @@ export const RunEditor = ({
     setActiveRouteControlPoints,
     setIsEditingRouteCoordinates,
     setRouteHasBeenEdited,
+    handleGpxUpload,
   } = activeRouteState;
 
   return (
@@ -156,6 +157,7 @@ export const RunEditor = ({
           setEditWaypointCoordinates={setEditWaypointCoordinates}
           setIsViewingMapOnSmallScreen={setIsViewingMapOnSmallScreen}
           setRouteHasBeenEdited={setRouteHasBeenEdited}
+          handleGpxUpload={handleGpxUpload}
           // Refs
           editRouteActionsRef={editRouteActionsRef}
           onUpdatePoiCoordinatesRef={onUpdatePoiCoordinatesRef}

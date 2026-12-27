@@ -1,10 +1,10 @@
 import type { Map, MapMouseEvent, Marker } from 'mapbox-gl';
 import { useEffect, type RefObject, useState } from 'react';
 
+import { COORDINATES_DECIMALS } from '~/constants';
 import {
   FLY_TO_WAYPOINT_POI_DURATION,
   WAYPOINT_POI_ZOOM,
-  COORDINATES_DECIMALS,
 } from '~/constants/map';
 import { useMapHandlers } from '~/hooks/useMapHandlers';
 import type {

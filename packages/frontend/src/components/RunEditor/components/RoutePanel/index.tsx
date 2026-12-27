@@ -25,17 +25,18 @@ import {
   PublicRoute,
   Waypoint,
   ElevationStats,
+  RouteData,
 } from '~/types';
 import { formatNumber, getFieldError } from '~/utils';
 import { getBoundingBox, isSameRoute } from '~/utils/route';
-import { useMediaQuery } from '~/hooks/useMediaQuery';
 
 import { usePanelForm } from '../../hooks/usePanelForm';
 import type { PanelState } from '../../hooks/usePanelState';
 import { isUnchangedDefaultWaypoints, sortWaypoints } from '../../utils';
+import { MapState } from '../EditorMap/hooks/useMapState';
 import { ItemsSection } from '../ItemsSection';
 import { WaypointItem } from './WaypointItem';
-import { MapState } from '../EditorMap/hooks/useMapState';
+import { CoordinatesSectionContent } from './CoordinatesSectionContent';
 
 interface RoutePanelProps extends PanelState<PublicRoute> {
   activeRouteDistance: number;
@@ -57,6 +58,7 @@ interface RoutePanelProps extends PanelState<PublicRoute> {
   setIsEditingRouteCoordinates: (isEditing: boolean) => void;
   setHasUpdatedRouteWaypoints: (hasUpdated: boolean) => void;
   setRouteHasBeenEdited: (hasBeenEdited: boolean) => void;
+  handleGpxUpload: (gpxRouteData: RouteData) => void;
   editRouteActionsRef: MapState['editRouteActionsRef'];
 }
 
@@ -79,6 +81,15 @@ const routeFormSchema = z.object({
     )
     .min(2, 'At least 2 coordinates are required'),
 });
+
+const mapCoordinatesToFormValue = (coordinates: RouteCoordinates[]) => {
+  return coordinates.map((coordinate) => ({
+    ...coordinate,
+    // Required for types to match
+    elevation: coordinate.elevation,
+    distance: coordinate.distance,
+  }));
+};
 
 export const RoutePanel = ({
   editId,
@@ -109,6 +120,7 @@ export const RoutePanel = ({
   setIsEditingRouteCoordinates,
   setHasUpdatedRouteWaypoints,
   setRouteHasBeenEdited,
+  handleGpxUpload,
   editRouteActionsRef,
 }: RoutePanelProps) => {
   const nameId = useId('route-name');
@@ -121,21 +133,23 @@ export const RoutePanel = ({
   const [elevationGainCached, setElevationGainCached] = useState(
     activeRouteElevationStats?.elevationGain ?? 0,
   );
-  const { isSmallScreen } = useMediaQuery();
+  const [clearCoordinatesDialogOpen, setClearCoordinatesDialogOpen] =
+    useState(false);
+  const [gpxUploadError, setGpxUploadError] = useState<string | null>(null);
   const previousWaypointsRef = useRef(currentWaypoints);
 
   // Layout effect to prevent flicker of invalid waypoints
   useLayoutEffect(() => {
     if (!isAnimatingPanel || showPanel) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setRouteDistanceCached(activeRouteDistance);
       setElevationGainCached(activeRouteElevationStats?.elevationGain ?? 0);
       setCachedRouteId(editId);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     activeRouteDistance,
-    // Depend on whole object so it updates between routes with identical data
-    activeRouteElevationStats,
+    activeRouteElevationStats?.elevationGain,
+    editId,
     isAnimatingPanel,
     showPanel,
   ]);
@@ -252,14 +266,7 @@ export const RoutePanel = ({
   }, [onClose, setIsEditingRouteCoordinates]);
 
   const saveRouteCoordinates = useCallback(() => {
-    onCoordinatesChange(
-      activeRouteCoordinates.map((coordinate) => ({
-        ...coordinate,
-        // Required for types to match
-        elevation: coordinate.elevation,
-        distance: coordinate.distance,
-      })),
-    );
+    onCoordinatesChange(mapCoordinatesToFormValue(activeRouteCoordinates));
     setRouteHasBeenEdited(true);
     onCoordinatesBlur();
     setIsEditingRouteCoordinates(false);
@@ -290,6 +297,29 @@ export const RoutePanel = ({
     }
   }, [coordinatesValue, activeRouteCoordinates, cancelEditRouteCoordinates]);
 
+  const clearCoordinates = useCallback(() => {
+    setActiveRouteControlPoints([]);
+    onCoordinatesChange([]);
+    setRouteHasBeenEdited(true);
+    onCoordinatesBlur();
+    setClearCoordinatesDialogOpen(false);
+  }, [
+    setActiveRouteControlPoints,
+    onCoordinatesChange,
+    onCoordinatesBlur,
+    setRouteHasBeenEdited,
+    setClearCoordinatesDialogOpen,
+  ]);
+
+  const onGpxUpload = useCallback(
+    (gpxRouteData: RouteData) => {
+      handleGpxUpload(gpxRouteData);
+      onCoordinatesChange(mapCoordinatesToFormValue(gpxRouteData.coordinates));
+      onCoordinatesBlur();
+    },
+    [handleGpxUpload, onCoordinatesChange, onCoordinatesBlur],
+  );
+
   useEffect(() => {
     editRouteActionsRef.current.onSave = saveRouteCoordinates;
     editRouteActionsRef.current.onCancel = handleCancelEditRouteCoordinates;
@@ -298,6 +328,11 @@ export const RoutePanel = ({
     handleCancelEditRouteCoordinates,
     editRouteActionsRef,
   ]);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setGpxUploadError(null);
+  }, [isEditingRouteCoordinates, showPanel]);
 
   const {
     isEditing,
@@ -372,46 +407,28 @@ export const RoutePanel = ({
                 emptyText={
                   routeDistanceCached
                     ? `Route distance: ${formatNumber(routeDistanceCached, 2)} km\nElevation gain: ${formatNumber(elevationGainCached, 2)} m`
-                    : 'The route itself is created in the map. Click the button below to start editing the route.'
+                    : 'The route itself can be created in the map. Click the button below to start editing the route.'
                 }
                 showEmptyText
                 emptyTextClassName="whitespace-pre-line"
               >
-                {isEditingRouteCoordinates ? (
-                  <div className="flex items-center gap-2">
-                    <Button
-                      color="success"
-                      size="small"
-                      disabled={isLoadingRouteBetweenPoints}
-                      onClick={saveRouteCoordinates}
-                    >
-                      Save
-                    </Button>
-                    <Button
-                      color="gray"
-                      size="small"
-                      onClick={handleCancelEditRouteCoordinates}
-                    >
-                      Cancel
-                    </Button>
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-2">
-                    <Button
-                      color="secondary"
-                      size="small"
-                      disabled={activeWaypoint !== null}
-                      onClick={() => setIsEditingRouteCoordinates(true)}
-                    >
-                      Edit coordinates
-                    </Button>
-                    {isSmallScreen && (
-                      <Button color="gray" size="small" onClick={onViewMap}>
-                        View map
-                      </Button>
-                    )}
-                  </div>
-                )}
+                <CoordinatesSectionContent
+                  isEditingRouteCoordinates={isEditingRouteCoordinates}
+                  isLoadingRouteBetweenPoints={isLoadingRouteBetweenPoints}
+                  hasActiveWaypoint={activeWaypoint !== null}
+                  hasAnyCoordinates={routeDistanceCached > 0}
+                  onSaveRouteCoordinates={saveRouteCoordinates}
+                  onCancelEditRouteCoordinates={
+                    handleCancelEditRouteCoordinates
+                  }
+                  onEditRouteCoordinates={() =>
+                    setIsEditingRouteCoordinates(true)
+                  }
+                  onViewMap={onViewMap}
+                  onUploadGpx={onGpxUpload}
+                  setGpxUploadError={setGpxUploadError}
+                  onClearCoordinates={() => setClearCoordinatesDialogOpen(true)}
+                />
                 {coordinatesError ? (
                   <Text className="text-error-600 mt-3 text-xs">
                     {coordinatesError}
@@ -420,6 +437,11 @@ export const RoutePanel = ({
                 {activeRouteError ? (
                   <StatusMessage status="error" className="mt-3">
                     {activeRouteError.message}
+                  </StatusMessage>
+                ) : null}
+                {gpxUploadError ? (
+                  <StatusMessage status="error" className="mt-3">
+                    {gpxUploadError}
                   </StatusMessage>
                 ) : null}
               </ItemsSection>
@@ -557,6 +579,25 @@ export const RoutePanel = ({
             },
           ]}
           onClose={() => setCoordinatesDialogOpen(false)}
+        />
+        <Dialog
+          title="Clear coordinates"
+          description="Are you sure you want to clear the coordinates?"
+          isOpen={clearCoordinatesDialogOpen}
+          buttons={[
+            {
+              label: 'Clear',
+              color: 'errorOutline',
+              onClick: clearCoordinates,
+            },
+            {
+              label: 'Cancel',
+              onClick: () => {
+                setClearCoordinatesDialogOpen(false);
+              },
+            },
+          ]}
+          onClose={() => setClearCoordinatesDialogOpen(false)}
         />
       </Form>
     </SidePanel.Content>

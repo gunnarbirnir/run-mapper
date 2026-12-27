@@ -150,6 +150,18 @@ export const useActiveRoute = ({
     [queryClient],
   );
 
+  const handleGpxUpload = useCallback(
+    (gpxRouteData: RouteData) => {
+      resetActiveRoute();
+      setActiveRouteCoordinates(gpxRouteData.coordinates);
+      setActiveRouteControlPoints(
+        gpxRouteData.coordinates.filter((coord) => coord.isControlPoint),
+      );
+      setRouteData(gpxRouteData);
+    },
+    [resetActiveRoute],
+  );
+
   useEffect(() => {
     if (!panelIsOpen) {
       resetActiveRoute();
@@ -335,12 +347,8 @@ export const useActiveRoute = ({
       hasBeenCancelled = true;
       setIsLoadingRouteData(false);
     };
-  }, [
-    activeRouteCoordinates,
-    isEditingRouteCoordinates,
-    routeHasBeenEdited,
-    fetchRouteData,
-  ]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeRouteCoordinates, isEditingRouteCoordinates, fetchRouteData]);
 
   return {
     activeRouteCoordinates: activeRouteCoordinatesValue,
@@ -358,6 +366,7 @@ export const useActiveRoute = ({
     setIsEditingRouteCoordinates,
     setSelectedRoutePoint,
     setRouteHasBeenEdited,
+    handleGpxUpload,
   };
 };
 

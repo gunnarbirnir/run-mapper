@@ -22,8 +22,8 @@ export const getInitialBoundingBox = ({
       if (defaultRoute) {
         return defaultRoute.boundingBox;
       }
-      return routes[0].boundingBox;
     }
+    return routes[0].boundingBox;
   }
 
   if (pointsOfInterest.length) {
