@@ -26,6 +26,57 @@ const parseGpxPoints = (gpx: string): Element[] => {
   return Array.from(doc.getElementsByTagName('rtept'));
 };
 
+const sampleCoordinates = (
+  coordinates: RouteCoordinates[],
+  maxCount: number,
+): RouteCoordinates[] => {
+  if (coordinates.length <= maxCount) {
+    return coordinates;
+  }
+
+  const sampled: RouteCoordinates[] = [];
+  const lastIndex = coordinates.length - 1;
+  let previousIndex = -1;
+
+  for (let i = 0; i < maxCount; i++) {
+    const index = Math.round((i * lastIndex) / (maxCount - 1));
+    if (index !== previousIndex) {
+      sampled.push(coordinates[index]);
+      previousIndex = index;
+    }
+  }
+
+  return sampled;
+};
+
+const MAX_COORDINATES_PER_KILOMETER = 100;
+
+const downsampleCoordinatesByKilometer = (
+  coordinates: RouteCoordinates[],
+): RouteCoordinates[] => {
+  if (coordinates.length <= MAX_COORDINATES_PER_KILOMETER) {
+    return coordinates;
+  }
+
+  const kilometers: RouteCoordinates[][] = [];
+  let currentKilometer = -1;
+
+  for (const coordinate of coordinates) {
+    const kilometer = Math.floor(coordinate.distance ?? 0);
+
+    if (kilometer !== currentKilometer) {
+      kilometers.push([]);
+      currentKilometer = kilometer;
+    }
+
+    kilometers[kilometers.length - 1].push(coordinate);
+  }
+
+  return kilometers.flatMap((kilometerCoordinates) =>
+    sampleCoordinates(kilometerCoordinates, MAX_COORDINATES_PER_KILOMETER),
+  );
+};
+
 export const processGpxFile = async (file: File): Promise<RouteData> => {
   const points = parseGpxPoints(await file.text());
 
@@ -64,26 +115,29 @@ export const processGpxFile = async (file: File): Promise<RouteData> => {
     throw new Error('GPX file contains no coordinates');
   }
 
-  coordinates[0].isControlPoint = true;
-  coordinates[coordinates.length - 1].isControlPoint = true;
+  const downsampledCoordinates = downsampleCoordinatesByKilometer(coordinates);
+
+  downsampledCoordinates[0].isControlPoint = true;
+  downsampledCoordinates[downsampledCoordinates.length - 1].isControlPoint =
+    true;
 
   let nextKilometer = 1;
-  for (let i = 1; i < coordinates.length; i++) {
-    const prevDistance = coordinates[i - 1].distance ?? 0;
-    const distance = coordinates[i].distance ?? 0;
+  for (let i = 1; i < downsampledCoordinates.length; i++) {
+    const prevDistance = downsampledCoordinates[i - 1].distance ?? 0;
+    const distance = downsampledCoordinates[i].distance ?? 0;
 
     while (nextKilometer <= distance) {
       const closestIndex =
         distance - nextKilometer < nextKilometer - prevDistance ? i : i - 1;
-      coordinates[closestIndex].isControlPoint = true;
+      downsampledCoordinates[closestIndex].isControlPoint = true;
       nextKilometer++;
     }
   }
 
   return {
-    boundingBox: getBoundingBox(coordinates),
-    coordinates,
+    boundingBox: getBoundingBox(downsampledCoordinates),
+    coordinates: downsampledCoordinates,
     distance: roundNumber(cumulativeDistance, DISTANCE_DECIMALS),
-    elevationStats: getElevationStats(coordinates),
+    elevationStats: getElevationStats(downsampledCoordinates),
   };
 };
