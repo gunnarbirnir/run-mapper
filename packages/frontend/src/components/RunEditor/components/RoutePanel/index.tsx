@@ -141,15 +141,14 @@ export const RoutePanel = ({
   // Layout effect to prevent flicker of invalid waypoints
   useLayoutEffect(() => {
     if (!isAnimatingPanel || showPanel) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setRouteDistanceCached(activeRouteDistance);
       setElevationGainCached(activeRouteElevationStats?.elevationGain ?? 0);
       setCachedRouteId(editId);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     activeRouteDistance,
-    activeRouteElevationStats?.elevationGain,
-    editId,
+    activeRouteElevationStats,
     isAnimatingPanel,
     showPanel,
   ]);
@@ -330,7 +329,6 @@ export const RoutePanel = ({
   ]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setGpxUploadError(null);
   }, [isEditingRouteCoordinates, showPanel]);
 
