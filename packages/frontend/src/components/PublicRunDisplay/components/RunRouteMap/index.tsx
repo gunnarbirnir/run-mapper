@@ -89,6 +89,7 @@ export const RunRouteMap = ({
     isMapLoaded,
     coordinates,
     routeIsAnimating,
+    routeDistance: route?.distance ?? 0,
     mapRef,
     animateRouteRef,
     setRouteIsAnimating,

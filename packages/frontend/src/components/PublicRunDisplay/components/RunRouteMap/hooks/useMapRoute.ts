@@ -16,6 +16,7 @@ interface UseMapRouteProps {
   isMapLoaded: boolean;
   mapRef: RefObject<Map>;
   coordinates: RouteCoordinates[];
+  routeDistance: number;
   routeIsAnimating: boolean;
   animateRouteRef: MutableRefObject<(() => void) | null>;
   setRouteIsAnimating: (routeIsAnimating: boolean) => void;
@@ -25,6 +26,7 @@ export const useMapRoute = ({
   isMapLoaded,
   coordinates,
   routeIsAnimating,
+  routeDistance,
   mapRef,
   animateRouteRef,
   setRouteIsAnimating,
@@ -32,8 +34,8 @@ export const useMapRoute = ({
   const isInitialLoadRef = useRef(true);
   const isVisibleRef = useRef(document.visibilityState === 'visible');
   const animationDuration = useMemo(
-    () => getRouteAnimationDuration(coordinates),
-    [coordinates],
+    () => getRouteAnimationDuration(routeDistance),
+    [routeDistance],
   );
 
   // Draw route

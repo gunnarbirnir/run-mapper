@@ -1,11 +1,6 @@
 import mapboxgl, { type Popup } from 'mapbox-gl';
 
-import type {
-  Coordinates,
-  InnerWaypointType,
-  PointOfInterest,
-  Waypoint,
-} from '~/types';
+import type { InnerWaypointType, PointOfInterest, Waypoint } from '~/types';
 import { formatNumber } from '~/utils';
 import {
   getWaypointPoiIcon,
@@ -124,22 +119,16 @@ export const getPointOfInterestTooltip = (
   return tooltip;
 };
 
-const ROUTE_ANIMATION_DURATION_FACTOR = 3;
+const ROUTE_ANIMATION_DURATION_FACTOR = 100;
 const MIN_ROUTE_ANIMATION_DURATION = 1000;
 const MAX_ROUTE_ANIMATION_DURATION = 3000;
 
-export const getRouteAnimationDuration = (
-  coordinates: Coordinates[],
-): number => {
-  return Math.round(
-    Math.max(
-      Math.min(
-        coordinates.length * ROUTE_ANIMATION_DURATION_FACTOR,
-        MAX_ROUTE_ANIMATION_DURATION,
-      ),
-      MIN_ROUTE_ANIMATION_DURATION,
-    ),
-  );
+export const getRouteAnimationDuration = (routeDistance: number): number => {
+  const calculatedValue =
+    MIN_ROUTE_ANIMATION_DURATION +
+    Math.round(routeDistance * ROUTE_ANIMATION_DURATION_FACTOR);
+
+  return Math.min(calculatedValue, MAX_ROUTE_ANIMATION_DURATION);
 };
 
 const TOOLTIP_BASE_LAT_OFFSET = 0.001;
