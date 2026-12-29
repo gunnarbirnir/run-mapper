@@ -15,7 +15,6 @@ export const ElevationWidget = ({
   const {
     elevationGain = 0,
     elevationLoss = 0,
-    netElevation = 0,
     maxElevation = 0,
     minElevation = 0,
   } = elevationStats ?? {};
@@ -46,7 +45,11 @@ export const ElevationWidget = ({
           />
           <ListItem
             label="Net elevation"
-            value={formatStat(netElevation)}
+            value={formatStat(
+              // It looks weird if the former two numbers don't add to this one
+              // That's why netElevation from the response is not used here
+              Math.round(elevationGain) - Math.round(elevationLoss),
+            )}
             icon="arrowUpDown"
           />
           <ListItem
