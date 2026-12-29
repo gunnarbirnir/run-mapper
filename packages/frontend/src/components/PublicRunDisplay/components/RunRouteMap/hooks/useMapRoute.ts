@@ -1,4 +1,4 @@
-import type { GeoJSONSource, Map } from 'mapbox-gl';
+import type { Map } from 'mapbox-gl';
 import {
   RefObject,
   useEffect,
@@ -48,16 +48,28 @@ export const useMapRoute = ({
     let animationFrame: number | null = null;
     const routeLayer = getRouteLayer();
 
+    const cancelAnimation = () => {
+      if (animationFrame !== null) {
+        cancelAnimationFrame(animationFrame);
+        animationFrame = null;
+      }
+    };
+
     const drawRoute = () => {
+      cancelAnimation();
       const source = map.getSource(routeLayer.source);
       const routeLineFeature = getLineFeature(coordinates);
 
       if (source) {
         (source as mapboxgl.GeoJSONSource).setData(routeLineFeature);
+        if (map.getLayer(routeLayer.id)) {
+          map.setPaintProperty(routeLayer.id, 'line-trim-offset', [0, 0]);
+        }
       } else {
         map.addSource(routeLayer.source, {
           type: 'geojson',
           data: routeLineFeature,
+          tolerance: 0,
         });
         map.addLayer(routeLayer);
       }
@@ -74,15 +86,23 @@ export const useMapRoute = ({
 
     const animateRoute = () => {
       setRouteIsAnimating(true);
+      cancelAnimation();
       clearRoute();
 
       map.addSource(routeLayer.source, {
         type: 'geojson',
-        data: getLineFeature(coordinates.slice(0, 1)),
+        data: getLineFeature(coordinates),
+        lineMetrics: true,
+        tolerance: 0,
       });
-      map.addLayer(routeLayer);
+      map.addLayer({
+        ...routeLayer,
+        paint: {
+          ...routeLayer.paint,
+          'line-trim-offset': [0, 1],
+        },
+      });
 
-      const source = map.getSource(routeLayer.source) as GeoJSONSource;
       let startTime: number | null = null;
 
       const step = (timestamp: number) => {
@@ -93,14 +113,20 @@ export const useMapRoute = ({
           (timestamp - startTime) / animationDuration,
           1,
         );
-        const index = Math.max(2, Math.ceil(progress * coordinates.length));
 
-        source.setData(getLineFeature(coordinates.slice(0, index)));
+        if (map.getLayer(routeLayer.id)) {
+          // The span between the two offsets is trimmed, so [progress, 1]
+          // keeps the start of the route visible and hides the remainder.
+          map.setPaintProperty(
+            routeLayer.id,
+            'line-trim-offset',
+            progress < 1 ? [progress, 1] : [0, 0],
+          );
+        }
 
         if (progress < 1) {
           animationFrame = requestAnimationFrame(step);
         } else {
-          source.setData(getLineFeature(coordinates));
           animationFrame = null;
         }
       };
@@ -139,9 +165,7 @@ export const useMapRoute = ({
     return () => {
       isInitialLoadRef.current = true;
       animateRouteRef.current = null;
-      if (animationFrame !== null) {
-        cancelAnimationFrame(animationFrame);
-      }
+      cancelAnimation();
       map.off('style.load', onStyleLoad);
       document.removeEventListener('visibilitychange', handleMapVisibility);
     };
