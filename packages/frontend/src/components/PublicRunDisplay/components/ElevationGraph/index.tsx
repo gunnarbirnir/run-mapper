@@ -203,6 +203,7 @@ export const ElevationGraph = ({
               tickMargin={spacingPx(1)}
             />
             <Line
+              type="monotone"
               dataKey="value"
               stroke={lineColor}
               strokeWidth={STROKE_WIDTH}
