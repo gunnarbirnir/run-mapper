@@ -1,13 +1,54 @@
-import { RouteCoordinates } from '~/types';
+import { ELEVATION_DECIMALS } from '~/constants';
+import type { RouteCoordinates } from '~/types';
+import { roundNumber } from '~/utils';
+
+type ElevationGraphPoint = { value: number; distance: number };
+
+// Average nearby samples so DEM noise does not show up as a jagged line
+const ELEVATION_SMOOTHING_RADIUS_KM = 0.05;
+
+const smoothElevationValues = (
+  data: ElevationGraphPoint[],
+): ElevationGraphPoint[] => {
+  if (data.length < 3) {
+    return data;
+  }
+
+  return data.map((point, index) => {
+    let sum = 0;
+    let count = 0;
+
+    for (let i = index; i >= 0; i--) {
+      if (point.distance - data[i].distance > ELEVATION_SMOOTHING_RADIUS_KM) {
+        break;
+      }
+      sum += data[i].value;
+      count++;
+    }
+
+    for (let i = index + 1; i < data.length; i++) {
+      if (data[i].distance - point.distance > ELEVATION_SMOOTHING_RADIUS_KM) {
+        break;
+      }
+      sum += data[i].value;
+      count++;
+    }
+
+    return {
+      ...point,
+      value: roundNumber(sum / count, ELEVATION_DECIMALS),
+    };
+  });
+};
 
 export const getElevationGraphData = (
   coordinates: RouteCoordinates[],
-): { value: number; distance: number }[] => {
+): ElevationGraphPoint[] => {
   if (coordinates.length === 0) {
     return [];
   }
 
-  const elevationData: { value: number; distance: number }[] = [];
+  const elevationData: ElevationGraphPoint[] = [];
   let currentKm = 0;
   let closestIndex = 0;
   let closestDiff = Infinity;
@@ -41,7 +82,7 @@ export const getElevationGraphData = (
     updateClosestDistance();
   }
 
-  return elevationData;
+  return smoothElevationValues(elevationData);
 };
 
 export const getActiveIndexValue = (

@@ -101,9 +101,9 @@ export function Home() {
                   className="h-175 w-full bg-gray-50 shadow-lg"
                 >
                   <iframe
-                    src={`${import.meta.env.VITE_FRONTEND_BASE_URL}/run/nesvegur-10k`}
-                    id="spretta-nesvegur-10k"
-                    title="Spretta - Nesvegur 10k"
+                    src={`${import.meta.env.VITE_FRONTEND_BASE_URL}/run/copenhagen-half`}
+                    id="spretta-copenhagen-half"
+                    title="Spretta - Copenhagen Half"
                     className="h-full w-full"
                   ></iframe>
                 </motion.div>
