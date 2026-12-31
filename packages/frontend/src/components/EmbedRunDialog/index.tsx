@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import { Dialog, Form } from '~/primitives';
+import { Dialog, Form, Switch } from '~/primitives';
 import { copyToClipboard } from '~/utils';
 
 import { IframeElement } from './IframeElement';
@@ -17,6 +17,23 @@ interface EmbedRunDialogProps {
   onClose: () => void;
 }
 
+const formatIframeQueryParams = (
+  activeRouteId: string,
+  hideRouteDropdown: boolean,
+) => {
+  if (!activeRouteId) {
+    return '';
+  }
+
+  let queryParams = `?routeId=${activeRouteId}`;
+
+  if (hideRouteDropdown) {
+    queryParams += `&hideRouteDropdown=true`;
+  }
+
+  return queryParams;
+};
+
 export const EmbedRunDialog = ({
   runSlug,
   runName,
@@ -28,8 +45,12 @@ export const EmbedRunDialog = ({
   const [iframeWidth, setIframeWidth] = useState(DEFAULT_IFRAME_WIDTH);
   const [showCopiedMessage, setShowCopiedMessage] = useState(false);
   const [activeRouteId, setActiveRouteId] = useState('');
+  const [hideRouteDropdown, setHideRouteDropdown] = useState(false);
 
-  const iframeQueryParams = activeRouteId ? `?routeId=${activeRouteId}` : '';
+  const iframeQueryParams = formatIframeQueryParams(
+    activeRouteId,
+    hideRouteDropdown,
+  );
   const iframeSrc = `${import.meta.env.VITE_FRONTEND_BASE_URL}/run/${runSlug}${iframeQueryParams}`;
   const iframeId = `spretta-${runSlug}`;
   const iframeTitle = `Spretta - ${runName}`;
@@ -72,7 +93,7 @@ export const EmbedRunDialog = ({
       ]}
       onClose={onClose}
     >
-      <div className="mb-8 grid gap-4 md:grid-cols-2">
+      <div className="mb-6 grid gap-4 md:grid-cols-2">
         <Form.TextInput
           id="iframeHeight"
           name="iframeHeight"
@@ -93,8 +114,8 @@ export const EmbedRunDialog = ({
           type="number"
           onChange={(value) => setIframeWidth(Number(value))}
         />
-        {routes && (
-          <div className="md:col-span-2">
+        {routes && routes.length > 0 ? (
+          <div className="flex flex-col gap-4 md:col-span-2">
             <Form.Dropdown
               id="activeRouteId"
               label="Active route"
@@ -114,8 +135,16 @@ export const EmbedRunDialog = ({
                 })),
               ]}
             />
+            {activeRouteId !== '' && (
+              <Switch
+                checked={hideRouteDropdown}
+                onChange={setHideRouteDropdown}
+              >
+                Hide route dropdown
+              </Switch>
+            )}
           </div>
-        )}
+        ) : null}
       </div>
       <IframeElement
         iframeSrc={iframeSrc}

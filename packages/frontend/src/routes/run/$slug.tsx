@@ -14,8 +14,9 @@ export const Route = createFileRoute('/run/$slug')({
   ssr: false,
   component: PublicRun,
   validateSearch: (search: Record<string, unknown>) => ({
-    isFullscreen: search.isFullscreen === true,
     routeId: search.routeId as string | undefined,
+    isFullscreen: search.isFullscreen === true ? true : undefined,
+    hideRouteDropdown: search.hideRouteDropdown === true ? true : undefined,
   }),
   head: () => ({
     meta: [{ title: formatDocumentTitle('Run') }],
@@ -24,7 +25,7 @@ export const Route = createFileRoute('/run/$slug')({
 
 function PublicRun() {
   const { slug } = Route.useParams();
-  const { isFullscreen, routeId } = Route.useSearch();
+  const { isFullscreen, routeId, hideRouteDropdown } = Route.useSearch();
   const { data, isLoading, error } = useQuery<ApiResponse<PublicRun>>({
     queryKey: ['public-run', slug],
     queryFn: () => api.get(`/runs/public/${encodeURIComponent(slug)}`),
@@ -60,6 +61,7 @@ function PublicRun() {
         initialRouteId={initialRouteId}
         run={data.data}
         isFullscreen={isFullscreen}
+        hideRouteDropdown={hideRouteDropdown}
       />
     </PageLayout>
   );
