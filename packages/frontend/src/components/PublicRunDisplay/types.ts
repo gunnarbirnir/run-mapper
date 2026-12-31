@@ -6,6 +6,7 @@ export interface PublicRunDisplayProps {
   run: PublicRun;
   initialRouteId?: string;
   isFullscreen?: boolean;
+  hideRouteDropdown?: boolean;
   isPreview?: boolean;
 }
 

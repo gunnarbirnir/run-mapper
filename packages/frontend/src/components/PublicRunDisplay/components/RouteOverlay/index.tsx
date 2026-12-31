@@ -25,6 +25,7 @@ type RouteOverlayProps = RunDisplayReducerState & {
   pointsOfInterest: PointOfInterest[];
   publicRunDisplayRef: RefObject<HTMLDivElement>;
   settings: RunDisplaySettings;
+  hideRouteDropdown: boolean;
   setActiveRoute: (routeId: string) => void;
 };
 
@@ -38,6 +39,7 @@ export const RouteOverlay = ({
   expandedWidget,
   activeDrawer,
   activeWaypoint,
+  hideRouteDropdown,
   setActiveRoute,
   setActiveWidget,
   onWidgetAnimationFinished,
@@ -128,7 +130,7 @@ export const RouteOverlay = ({
       </Tooltip.Provider>
 
       <AnimatePresence>
-        {!drawerIsOpen && routes.length > 1 && (
+        {!drawerIsOpen && routes.length > 1 && !hideRouteDropdown ? (
           <RouteDropdown
             routes={routes}
             activeRouteId={routeId}
@@ -136,7 +138,7 @@ export const RouteOverlay = ({
             buttonCount={optionsButtonIndex}
             setActiveRoute={setActiveRoute}
           />
-        )}
+        ) : null}
       </AnimatePresence>
 
       <AnimatePresence>

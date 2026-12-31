@@ -19,6 +19,7 @@ export const PublicRunDisplay = ({
   run,
   initialRouteId,
   isFullscreen = false,
+  hideRouteDropdown = false,
   isPreview = false,
 }: PublicRunDisplayProps) => {
   const { activeRoute, setActiveRoute } = useActiveRoute({
@@ -89,6 +90,7 @@ export const PublicRunDisplay = ({
           pointsOfInterest={run.pointsOfInterest}
           publicRunDisplayRef={publicRunDisplayRef}
           settings={settings}
+          hideRouteDropdown={hideRouteDropdown}
           setActiveRoute={setActiveRoute}
         />
       </div>
